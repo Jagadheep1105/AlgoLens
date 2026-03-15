@@ -1,0 +1,1765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AlgoLens — 50+ Algorithm Visualizer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070710;--s1:#0f0f1a;--s2:#161622;--s3:#1c1c2a;--br:#22223a;
+--acc:#7c3aed;--grn:#06d6a0;--red:#f72585;--yel:#ffd60a;--blu:#4cc9f0;
+--org:#f4a261;--pur:#c77dff;--tx:#e8e8f4;--t2:#6e6e9a;--t3:#3a3a58;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--tx);font-family:'Syne',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--br) 1px,transparent 1px),linear-gradient(90deg,var(--br) 1px,transparent 1px);background-size:38px 38px;opacity:.18;pointer-events:none;z-index:0;}
+/* HEADER */
+header{z-index:20;display:flex;align-items:center;justify-content:space-between;padding:11px 22px;border-bottom:1px solid var(--br);background:rgba(7,7,16,.97);flex-shrink:0;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-mark{width:30px;height:30px;background:linear-gradient(135deg,var(--acc),var(--grn));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-text{font-size:17px;font-weight:800;letter-spacing:-.5px;}
+.logo-text span{color:var(--grn);}
+.tagline{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t2);}
+.hd-right{display:flex;align-items:center;gap:10px;}
+.badge-run{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 9px;background:rgba(6,214,160,.1);border:1px solid var(--grn);color:var(--grn);border-radius:20px;animation:pulse 1.4s infinite;display:none;}
+.hd-stat{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t2);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+/* LAYOUT */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:230px 1fr 260px;grid-template-rows:1fr 54px;flex:1;overflow:hidden;}
+/* SIDEBAR */
+.sidebar{grid-row:1/3;border-right:1px solid var(--br);display:flex;flex-direction:column;background:rgba(15,15,26,.92);}
+.sb-search{padding:9px 10px;border-bottom:1px solid var(--br);flex-shrink:0;}
+.sb-input{width:100%;background:var(--s3);border:1px solid var(--br);color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 9px;border-radius:6px;outline:none;}
+.sb-input:focus{border-color:var(--acc);}
+.sb-input::placeholder{color:var(--t3);}
+.sb-cats{flex:1;overflow-y:auto;}
+.cat-hdr{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 3px;cursor:pointer;user-select:none;}
+.cat-hdr:hover .cat-nm{color:var(--tx);}
+.cat-nm{font-family:'JetBrains Mono',monospace;font-size:8.5px;letter-spacing:2px;color:var(--t2);text-transform:uppercase;transition:color .15s;}
+.cat-cnt{font-family:'JetBrains Mono',monospace;font-size:8px;padding:1px 5px;background:rgba(124,58,237,.18);color:var(--acc);border-radius:8px;}
+.cat-body{}
+.ab{width:100%;text-align:left;padding:6px 12px 6px 18px;background:none;border:none;color:var(--t2);cursor:pointer;font-family:'Syne',sans-serif;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:7px;border-left:2px solid transparent;transition:all .13s;}
+.ab:hover{color:var(--tx);background:rgba(124,58,237,.06);}
+.ab.active{color:var(--grn);border-left-color:var(--grn);background:rgba(6,214,160,.05);}
+.ab-icon{font-size:12px;width:16px;text-align:center;flex-shrink:0;}
+.ab-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.diff{font-family:'JetBrains Mono',monospace;font-size:7.5px;padding:1px 4px;border-radius:3px;flex-shrink:0;}
+.dE{background:rgba(6,214,160,.12);color:var(--grn);}
+.dM{background:rgba(255,214,10,.1);color:var(--yel);}
+.dH{background:rgba(247,37,133,.12);color:var(--red);}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--br);border-radius:2px;}
+/* CANVAS */
+.cv-area{position:relative;overflow:hidden;background:var(--bg);}
+#mc{display:none;position:absolute;top:0;left:0;}
+.welcome{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;}
+.welcome h2{font-size:24px;font-weight:800;margin-bottom:8px;}
+.welcome p{font-size:12px;color:var(--t2);line-height:1.8;max-width:320px;}
+.ws{display:flex;gap:24px;margin-top:22px;}
+.ws-n{font-size:26px;font-weight:800;color:var(--grn);}
+.ws-l{font-size:9px;color:var(--t2);font-family:'JetBrains Mono',monospace;letter-spacing:1px;}
+.algo-lbl{position:absolute;top:12px;left:16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);}
+.step-ctr{position:absolute;top:12px;right:16px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);background:var(--s1);border:1px solid var(--br);padding:2px 9px;border-radius:12px;display:none;}
+.step-ctr span{color:var(--grn);}
+/* RIGHT PANEL */
+.info-panel{grid-row:1/3;border-left:1px solid var(--br);display:flex;flex-direction:column;background:rgba(15,15,26,.92);overflow:hidden;}
+.ps{padding:12px 14px;border-bottom:1px solid var(--br);flex-shrink:0;}
+.pt{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--t2);text-transform:uppercase;margin-bottom:8px;}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.cc{background:var(--s2);border:1px solid var(--br);border-radius:6px;padding:7px 9px;}
+.cl{font-size:7.5px;color:var(--t2);font-family:'JetBrains Mono',monospace;letter-spacing:1px;margin-bottom:3px;}
+.cv2{font-size:12px;font-weight:700;color:var(--grn);font-family:'JetBrains Mono',monospace;}
+.ad{font-size:11px;color:var(--t2);line-height:1.65;}
+.cfg-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.cfg-lbl{font-size:10.5px;color:var(--t2);}
+.cfg-in{background:var(--s2);border:1px solid var(--br);color:var(--tx);font-family:'JetBrains Mono',monospace;font-size:10px;padding:4px 7px;border-radius:5px;outline:none;width:110px;}
+.cfg-in:focus{border-color:var(--acc);}
+.elog{flex:1;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:4px;}
+.le{font-family:'JetBrains Mono',monospace;font-size:9.5px;padding:5px 7px;border-radius:4px;border-left:2px solid;line-height:1.5;animation:fi .22s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.li{background:rgba(124,58,237,.07);border-color:var(--acc);color:var(--tx);}
+.ls{background:rgba(6,214,160,.07);border-color:var(--grn);color:var(--grn);}
+.lw{background:rgba(247,37,133,.07);border-color:var(--red);color:var(--red);}
+.lh{background:rgba(255,214,10,.07);border-color:var(--yel);color:var(--yel);}
+/* CONTROLS */
+.controls{grid-column:1/3;border-top:1px solid var(--br);display:flex;align-items:center;gap:8px;padding:9px 18px;background:rgba(7,7,16,.98);}
+.cb{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:6px;border:1px solid var(--br);background:var(--s2);color:var(--tx);cursor:pointer;font-family:'Syne',sans-serif;font-size:11.5px;font-weight:600;transition:all .14s;}
+.cb:hover{border-color:var(--acc);color:var(--acc);background:rgba(124,58,237,.07);}
+.cb:active{transform:scale(.97);}
+.cb.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 16px rgba(124,58,237,.35);}
+.cb.pri:hover{background:#6d28d9;}
+.cb:disabled{opacity:.28;cursor:default;pointer-events:none;}
+.spd{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10px;color:var(--t2);font-family:'JetBrains Mono',monospace;}
+.spl{appearance:none;width:70px;height:3px;background:var(--br);border-radius:2px;outline:none;cursor:pointer;}
+.spl::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:var(--grn);cursor:pointer;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-mark">🔭</div>
+    <div><div class="logo-text">Algo<span>Lens</span></div><div class="tagline">// visual algorithm learning platform</div></div>
+  </div>
+  <div class="hd-right">
+    <span class="badge-run" id="badgeRun">● RUNNING</span>
+    <span class="hd-stat">50+ algorithms · 10 categories</span>
+  </div>
+</header>
+<div class="app">
+  <div class="sidebar">
+    <div class="sb-search">
+      <input class="sb-input" id="sbSearch" placeholder="⌕  search algorithms..." oninput="filterAlgos(this.value)">
+    </div>
+    <div class="sb-cats" id="sbCats"></div>
+  </div>
+  <div class="cv-area" id="cvArea">
+    <div class="algo-lbl" id="algoLbl"></div>
+    <canvas id="mc"></canvas>
+    <div class="step-ctr" id="stepCtr">Step <span id="sCur">0</span>/<span id="sTot">0</span></div>
+    <div class="welcome" id="wMsg">
+      <div style="font-size:44px;margin-bottom:14px">🔭</div>
+      <h2>AlgoLens</h2>
+      <p>Select any algorithm to watch it come alive — step by step, visually.</p>
+      <div class="ws">
+        <div><div class="ws-n">50+</div><div class="ws-l">ALGORITHMS</div></div>
+        <div><div class="ws-n">10</div><div class="ws-l">CATEGORIES</div></div>
+        <div><div class="ws-n">∞</div><div class="ws-l">LEARNING</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="info-panel">
+    <div class="ps" id="cfgSec" style="display:none"><div class="pt">Configuration</div><div id="cfgContent"></div></div>
+    <div class="ps"><div class="pt">Complexity</div>
+      <div class="cg">
+        <div class="cc"><div class="cl">TIME</div><div class="cv2" id="tcVal">—</div></div>
+        <div class="cc"><div class="cl">SPACE</div><div class="cv2" id="scVal">—</div></div>
+      </div>
+    </div>
+    <div class="ps"><div class="pt">Description</div><div class="ad" id="descEl">Select an algorithm to get started.</div></div>
+    <div style="padding:9px 14px 3px;flex-shrink:0"><div class="pt" style="margin:0">Event Log</div></div>
+    <div class="elog" id="elog"><div class="le li">👋 Welcome! Pick an algorithm from the sidebar.</div></div>
+  </div>
+  <div class="controls">
+    <button class="cb" id="btnReset" onclick="resetAlgo()" disabled>↺ Reset</button>
+    <button class="cb" id="btnPrev" onclick="prevStep()" disabled>◀ Prev</button>
+    <button class="cb pri" id="btnAuto" onclick="toggleAuto()" disabled>▶ Auto Play</button>
+    <button class="cb" id="btnNext" onclick="nextStep()" disabled>Next ▶</button>
+    <div class="spd">Speed:<input type="range" class="spl" id="sSlider" min="1" max="10" value="5"><span id="sLbl">5x</span></div>
+  </div>
+</div>
+<script>
+
+// ═══════════════════════════════════ CORE ENGINE ═══════════════════════════════
+const cv=document.getElementById('mc');
+const c=cv.getContext('2d');
+let curAlgo=null,steps=[],si=-1,autoTmr=null,isAuto=false;
+
+const K={
+  bg:'#070710',s1:'#0f0f1a',s2:'#161622',s3:'#1c1c2a',br:'#22223a',
+  acc:'#7c3aed',grn:'#06d6a0',red:'#f72585',yel:'#ffd60a',
+  blu:'#4cc9f0',org:'#f4a261',pur:'#c77dff',
+  tx:'#e8e8f4',t2:'#6e6e9a',t3:'#3a3a58'
+};
+function rgba(h,a){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`rgba(${r},${g},${b},${a})`;}
+
+function resizeCv(){
+  const a=document.getElementById('cvArea');
+  cv.width=a.clientWidth; cv.height=a.clientHeight;
+  if(si>=0&&steps.length)renderStep(steps[si]);
+}
+window.addEventListener('resize',resizeCv);
+document.getElementById('sSlider').addEventListener('input',function(){document.getElementById('sLbl').textContent=this.value+'x';if(isAuto){stopAuto();startAuto();}});
+function getDelay(){return Math.round(1100/parseInt(document.getElementById('sSlider').value));}
+
+function selectAlgo(id,btn){
+  document.querySelectorAll('.ab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('wMsg').style.display='none';
+  cv.style.display='block';
+  stopAuto(); curAlgo=id;
+  const A=ALGOS[id];
+  document.getElementById('algoLbl').textContent='// '+A.name.toUpperCase();
+  document.getElementById('tcVal').textContent=A.time;
+  document.getElementById('scVal').textContent=A.space;
+  document.getElementById('descEl').textContent=A.desc;
+  const cs=document.getElementById('cfgSec'),cc=document.getElementById('cfgContent');
+  if(A.config){cs.style.display='block';cc.innerHTML=A.config;}else cs.style.display='none';
+  clearLog(); logE('Selected: '+A.name,'i');
+  resizeCv(); buildSteps();
+}
+
+function buildSteps(){
+  const A=ALGOS[curAlgo];
+  try{steps=A.generate();}catch(e){steps=[{log:'Build error: '+e.message,logType:'w'}];console.error(e);}
+  si=0; updateUI(); if(steps.length)renderStep(steps[0]);
+  ['btnReset','btnPrev','btnAuto','btnNext'].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById('btnPrev').disabled=true;
+  document.getElementById('btnNext').disabled=steps.length<=1;
+}
+
+function logE(msg,t='i'){
+  const log=document.getElementById('elog');
+  const el=document.createElement('div');
+  const cls={i:'li',s:'ls',w:'lw',h:'lh'};
+  el.className='le '+(cls[t]||'li'); el.textContent=msg;
+  log.appendChild(el); log.scrollTop=log.scrollHeight;
+}
+function clearLog(){document.getElementById('elog').innerHTML='';}
+function updateUI(){
+  document.getElementById('stepCtr').style.display='block';
+  document.getElementById('sCur').textContent=si+1;
+  document.getElementById('sTot').textContent=steps.length;
+  document.getElementById('btnPrev').disabled=si<=0;
+  document.getElementById('btnNext').disabled=si>=steps.length-1;
+}
+function nextStep(){
+  if(si<steps.length-1){si++;const s=steps[si];if(s.log)logE(s.log,s.lt||'i');renderStep(s);updateUI();}else stopAuto();
+}
+function prevStep(){if(si>0){si--;renderStep(steps[si]);updateUI();}}
+function resetAlgo(){stopAuto();clearLog();buildSteps();}
+function toggleAuto(){isAuto?stopAuto():startAuto();}
+function startAuto(){
+  isAuto=true;document.getElementById('btnAuto').textContent='⏸ Pause';
+  document.getElementById('btnAuto').style.background='#f72585';
+  document.getElementById('badgeRun').style.display='inline';
+  autoTmr=setInterval(()=>{if(si<steps.length-1)nextStep();else stopAuto();},getDelay());
+}
+function stopAuto(){
+  isAuto=false;clearInterval(autoTmr);
+  document.getElementById('btnAuto').textContent='▶ Auto Play';
+  document.getElementById('btnAuto').style.background='';
+  document.getElementById('badgeRun').style.display='none';
+}
+
+// ═══════════════════ DRAW UTILS ═══════════════════
+function clr(){c.fillStyle=K.bg;c.fillRect(0,0,cv.width,cv.height);}
+function rr(x,y,w,h,r,fill,stroke,sw=1.5){
+  if(w<=0||h<=0)return;
+  const tl=Array.isArray(r)?r[0]:r,tr=Array.isArray(r)?r[1]:r,br=Array.isArray(r)?r[2]:r,bl=Array.isArray(r)?r[3]:r;
+  c.beginPath();c.moveTo(x+tl,y);c.lineTo(x+w-tr,y);c.quadraticCurveTo(x+w,y,x+w,y+tr);
+  c.lineTo(x+w,y+h-br);c.quadraticCurveTo(x+w,y+h,x+w-br,y+h);
+  c.lineTo(x+bl,y+h);c.quadraticCurveTo(x,y+h,x,y+h-bl);
+  c.lineTo(x,y+tl);c.quadraticCurveTo(x,y,x+tl,y);c.closePath();
+  if(fill){c.fillStyle=fill;c.fill();}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=sw;c.stroke();}
+}
+function txt(s,x,y,o={}){
+  c.save();c.fillStyle=o.c||K.tx;
+  c.font=`${o.w||'600'} ${o.s||13}px ${o.m?"'JetBrains Mono',monospace":"'Syne',sans-serif"}`;
+  c.textAlign=o.a||'center';c.textBaseline=o.b||'middle';c.fillText(String(s),x,y);c.restore();
+}
+function arr(x1,y1,x2,y2,col,lw=1.5,hs=9){
+  c.save();c.strokeStyle=col;c.lineWidth=lw;
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);
+  c.beginPath();c.moveTo(x2,y2);
+  c.lineTo(x2-hs*Math.cos(a-.4),y2-hs*Math.sin(a-.4));
+  c.lineTo(x2-hs*Math.cos(a+.4),y2-hs*Math.sin(a+.4));
+  c.closePath();c.fillStyle=col;c.fill();c.restore();
+}
+function glow(fn){c.save();fn();c.restore();}
+
+// ═══════════════════ HELPERS ═══════════════════
+function rndArr(n,lo=10,hi=90){return Array.from({length:n},()=>Math.floor(Math.random()*(hi-lo)+lo));}
+function dcTree(n){if(!n)return null;return{val:n.val,h:n.h,left:dcTree(n.left),right:dcTree(n.right)};}
+
+// Graph definitions
+function makeGraph(){
+  const N=[{id:0,rx:.50,ry:.12,l:'A'},{id:1,rx:.18,ry:.32,l:'B'},{id:2,rx:.82,ry:.32,l:'C'},
+           {id:3,rx:.08,ry:.64,l:'D'},{id:4,rx:.35,ry:.74,l:'E'},{id:5,rx:.65,ry:.74,l:'F'},
+           {id:6,rx:.92,ry:.64,l:'G'},{id:7,rx:.50,ry:.48,l:'H'}];
+  const E=[[0,1,4],[0,2,3],[1,3,5],[1,4,2],[2,6,7],[2,7,1],[3,4,3],[4,5,4],[5,6,2],[5,7,3],[6,7,5],[0,7,8]];
+  return{N,E};
+}
+function makeDAG(){
+  const N=[{id:0,rx:.12,ry:.18,l:'A'},{id:1,rx:.12,ry:.58,l:'B'},{id:2,rx:.40,ry:.08,l:'C'},
+           {id:3,rx:.40,ry:.42,l:'D'},{id:4,rx:.40,ry:.78,l:'E'},{id:5,rx:.72,ry:.22,l:'F'},
+           {id:6,rx:.72,ry:.62,l:'G'}];
+  const E=[[0,2],[0,3],[1,3],[1,4],[2,5],[3,5],[3,6],[4,6]];
+  return{N,E,directed:true};
+}
+function nodePos(node,W,H,pad=58){return{x:pad+node.rx*(W-pad*2),y:pad+node.ry*(H-pad*2-60)};}
+
+
+// ═══════════════════ ALGORITHM DEFINITIONS ═══════════════════
+const ALGOS = {
+// ━━━━━━━━━━━━━━━━━━━━━━━━━ SORTING ━━━━━━━━━━━━━━━━━━━━━━━━━
+bubble:{name:'Bubble Sort',cat:'Sorting',icon:'↕',diff:'E',time:'O(N²)',space:'O(1)',
+  desc:'Compare adjacent elements and swap if out of order. Largest element bubbles to end each pass.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="16" min="6" max="28"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||16;
+    const a=rndArr(n);const S=[],ss=new Set();
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],log:'Bubble Sort: compare adjacent pairs',lt:'i'});
+    for(let i=0;i<n-1;i++){let sw=false;
+      for(let j=0;j<n-1-i;j++){
+        S.push({a:[...a],cmp:[j,j+1],ss:[...ss],sw:[],pv:[],log:`a[${j}]=${a[j]} vs a[${j+1}]=${a[j+1]}`,lt:'i'});
+        if(a[j]>a[j+1]){[a[j],a[j+1]]=[a[j+1],a[j]];sw=true;S.push({a:[...a],cmp:[],ss:[...ss],sw:[j,j+1],pv:[],log:`Swap ${a[j+1]}↔${a[j]}`,lt:'h'});}
+      }
+      ss.add(n-1-i);S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[],log:`Pass ${i+1} done — ${a[n-1-i]} in place`,lt:'s'});
+      if(!sw)break;
+    }
+    for(let k=0;k<n;k++)ss.add(k);
+    S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[],log:'✅ Array fully sorted!',lt:'s'});
+    return S;
+  }
+},
+selection:{name:'Selection Sort',cat:'Sorting',icon:'⊙',diff:'E',time:'O(N²)',space:'O(1)',
+  desc:'Find the minimum in the unsorted portion and swap it into place. Repeat for every position.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="6" max="24"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n);const S=[],ss=new Set();
+    for(let i=0;i<n-1;i++){
+      let mi=i;S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[mi],log:`Find min in [${i}..${n-1}]`,lt:'h'});
+      for(let j=i+1;j<n;j++){
+        S.push({a:[...a],cmp:[j,mi],ss:[...ss],sw:[],pv:[mi],log:`${a[j]} vs min ${a[mi]}`,lt:'i'});
+        if(a[j]<a[mi]){mi=j;S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[mi],log:`New min: ${a[mi]} at ${mi}`,lt:'h'});}
+      }
+      if(mi!==i){[a[i],a[mi]]=[a[mi],a[i]];S.push({a:[...a],cmp:[],ss:[...ss],sw:[i,mi],pv:[],log:`Swap ${a[i]}↔${a[mi]}`,lt:'h'});}
+      ss.add(i);S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[],log:`${a[i]} placed at ${i}`,lt:'s'});
+    }
+    ss.add(n-1);S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[],log:'✅ Sorted!',lt:'s'});return S;
+  }
+},
+insertion:{name:'Insertion Sort',cat:'Sorting',icon:'➤',diff:'E',time:'O(N²)',space:'O(1)',
+  desc:'Build sorted portion one at a time. Pick next element and insert into correct spot in sorted part.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="6" max="22"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n);const S=[],ss=new Set([0]);
+    S.push({a:[...a],cmp:[],ss:[0],sw:[],pv:[],log:'Insertion Sort',lt:'i'});
+    for(let i=1;i<n;i++){
+      const key=a[i];let j=i-1;
+      S.push({a:[...a],cmp:[i],ss:[...ss],sw:[],pv:[i],log:`Key=${key}, insert into sorted portion`,lt:'h'});
+      while(j>=0&&a[j]>key){a[j+1]=a[j];S.push({a:[...a],cmp:[j],ss:[...ss],sw:[j,j+1],pv:[],log:`Shift ${a[j+1]} right`,lt:'i'});j--;}
+      a[j+1]=key;ss.add(i);
+      S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[j+1],log:`Placed ${key} at ${j+1}`,lt:'s'});
+    }
+    S.push({a:[...a],cmp:[],ss:Array.from({length:n},(_,i)=>i),sw:[],pv:[],log:'✅ Sorted!',lt:'s'});return S;
+  }
+},
+shell:{name:'Shell Sort',cat:'Sorting',icon:'⋮',diff:'M',time:'O(N log²N)',space:'O(1)',
+  desc:'Generalization of insertion sort. Uses shrinking gap sizes to sort elements far apart before fine-tuning.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="6" max="22"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n);const S=[];
+    for(let gap=Math.floor(n/2);gap>0;gap=Math.floor(gap/2)){
+      S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],gap,log:`── Gap = ${gap} ──`,lt:'h'});
+      for(let i=gap;i<n;i++){
+        const tmp=a[i];let j=i;
+        S.push({a:[...a],cmp:[i],ss:[],sw:[],pv:[i],gap,log:`Insert a[${i}]=${tmp} with gap ${gap}`,lt:'i'});
+        while(j>=gap&&a[j-gap]>tmp){
+          S.push({a:[...a],cmp:[j-gap,j],ss:[],sw:[],pv:[],gap,log:`${a[j-gap]}>${tmp}, shift`,lt:'i'});
+          a[j]=a[j-gap];j-=gap;
+          S.push({a:[...a],cmp:[],ss:[],sw:[j,j+gap],pv:[],gap,log:'Shifted',lt:'h'});
+        }
+        a[j]=tmp;S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[j],gap,log:`Placed ${tmp} at ${j}`,lt:'s'});
+      }
+    }
+    S.push({a:[...a],cmp:[],ss:Array.from({length:n},(_,i)=>i),sw:[],pv:[],log:'✅ Sorted!',lt:'s'});return S;
+  }
+},
+merge:{name:'Merge Sort',cat:'Sorting',icon:'⊞',diff:'M',time:'O(N log N)',space:'O(N)',
+  desc:'Divide array in half recursively, then merge sorted halves. Classic divide-and-conquer.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="4" max="20"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n);const S=[];let lastSorted=[];
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],mrg:[],log:'Merge Sort: divide and conquer',lt:'i'});
+    function mg(arr,l,m,r){
+      const L=arr.slice(l,m+1),R=arr.slice(m+1,r+1);
+      S.push({a:[...arr],cmp:[],ss:[...lastSorted],sw:[],pv:[],mrg:[l,r],log:`Merge [${l}..${m}] + [${m+1}..${r}]`,lt:'h'});
+      let i=0,j=0,k=l;
+      while(i<L.length&&j<R.length){
+        S.push({a:[...arr],cmp:[l+i,m+1+j],ss:[...lastSorted],sw:[],pv:[],mrg:[l,r],log:`${L[i]} vs ${R[j]}`,lt:'i'});
+        if(L[i]<=R[j])arr[k++]=L[i++];else arr[k++]=R[j++];
+        S.push({a:[...arr],cmp:[],ss:[...lastSorted],sw:[],pv:[],mrg:[l,r],log:`Placed ${arr[k-1]}`,lt:'h'});
+      }
+      while(i<L.length){arr[k++]=L[i++];}while(j<R.length){arr[k++]=R[j++];}
+      const seg=Array.from({length:r-l+1},(_,x)=>l+x);
+      lastSorted=[...seg];
+      S.push({a:[...arr],cmp:[],ss:[...seg],sw:[],pv:[],mrg:[],log:`[${l}..${r}] merged`,lt:'s'});
+    }
+    function ms(arr,l,r){if(l>=r)return;const m=Math.floor((l+r)/2);ms(arr,l,m);ms(arr,m+1,r);mg(arr,l,m,r);}
+    ms(a,0,n-1);
+    S.push({a:[...a],cmp:[],ss:Array.from({length:n},(_,i)=>i),sw:[],pv:[],mrg:[],log:'✅ Sorted!',lt:'s'});return S;
+  }
+},
+quick:{name:'Quick Sort',cat:'Sorting',icon:'⚡',diff:'M',time:'O(N log N)',space:'O(log N)',
+  desc:'Pick pivot, partition elements around it, recursively sort partitions. Excellent cache performance.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="5" max="20"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n);const S=[],ss=new Set();
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],log:'Quick Sort',lt:'i'});
+    function pt(arr,lo,hi){
+      const pv=arr[hi];S.push({a:[...arr],cmp:[],ss:[...ss],sw:[],pv:[hi],log:`Pivot=${pv}`,lt:'h'});
+      let i=lo-1;
+      for(let j=lo;j<hi;j++){
+        S.push({a:[...arr],cmp:[j,hi],ss:[...ss],sw:[],pv:[hi],log:`${arr[j]} vs pivot ${pv}`,lt:'i'});
+        if(arr[j]<=pv){i++;if(i!==j){[arr[i],arr[j]]=[arr[j],arr[i]];S.push({a:[...arr],cmp:[],ss:[...ss],sw:[i,j],pv:[hi],log:`Swap ${arr[j]}↔${arr[i]}`,lt:'h'});}}
+      }
+      [arr[i+1],arr[hi]]=[arr[hi],arr[i+1]];ss.add(i+1);
+      S.push({a:[...arr],cmp:[],ss:[...ss],sw:[],pv:[i+1],log:`Pivot ${pv} → pos ${i+1}`,lt:'s'});
+      return i+1;
+    }
+    function qs(arr,lo,hi){if(lo<hi){const p=pt(arr,lo,hi);qs(arr,lo,p-1);qs(arr,p+1,hi);}else if(lo===hi)ss.add(lo);}
+    qs(a,0,n-1);
+    S.push({a:[...a],cmp:[],ss:Array.from({length:n},(_,i)=>i),sw:[],pv:[],log:'✅ Sorted!',lt:'s'});return S;
+  }
+},
+heapsort:{name:'Heap Sort',cat:'Sorting',icon:'△',diff:'M',time:'O(N log N)',space:'O(1)',
+  desc:'Build a max-heap, then extract max repeatedly. In-place sorting using heap data structure.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="12" min="5" max="18"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||12;
+    const a=rndArr(n);const S=[],ss=new Set();
+    function hpf(arr,sz,i){
+      let lg=i,l=2*i+1,r=2*i+2;
+      if(l<sz&&arr[l]>arr[lg])lg=l;
+      if(r<sz&&arr[r]>arr[lg])lg=r;
+      if(lg!==i){
+        S.push({a:[...arr],cmp:[i,lg],ss:[...ss],sw:[],pv:[],hpSz:sz,log:`${arr[i]}<child ${arr[lg]} at ${lg}`,lt:'i'});
+        [arr[i],arr[lg]]=[arr[lg],arr[i]];
+        S.push({a:[...arr],cmp:[],ss:[...ss],sw:[i,lg],pv:[],hpSz:sz,log:`Swap ${arr[i]}↔${arr[lg]}`,lt:'h'});
+        hpf(arr,sz,lg);
+      }
+    }
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],hpSz:n,log:'Building max-heap...',lt:'i'});
+    for(let i=Math.floor(n/2)-1;i>=0;i--)hpf(a,n,i);
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],hpSz:n,log:'Max-heap ready. Extracting...',lt:'s'});
+    for(let i=n-1;i>0;i--){
+      [a[0],a[i]]=[a[i],a[0]];ss.add(i);
+      S.push({a:[...a],cmp:[],ss:[...ss],sw:[0,i],pv:[],hpSz:i,log:`Extract max ${a[i]}`,lt:'h'});
+      hpf(a,i,0);
+    }
+    ss.add(0);S.push({a:[...a],cmp:[],ss:[...ss],sw:[],pv:[],hpSz:0,log:'✅ Sorted!',lt:'s'});return S;
+  }
+},
+counting:{name:'Counting Sort',cat:'Sorting',icon:'#',diff:'M',time:'O(N+K)',space:'O(K)',
+  desc:'Count element frequencies, compute prefix sums for positions, then place elements. Linear time for bounded integers.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="5" max="22"></div>`,
+  render:'counting',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n,1,12);const mx=Math.max(...a);
+    const cnt=Array(mx+1).fill(0),out=Array(n).fill(0);const S=[];
+    S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'count',ai:-1,mx,log:`Count phase (range 1..${mx})`,lt:'i'});
+    for(let i=0;i<n;i++){cnt[a[i]]++;S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'count',ai:i,mx,log:`count[${a[i]}]=${cnt[a[i]]}`,lt:'i'});}
+    S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'accum',ai:-1,mx,log:'Accumulate prefix sums',lt:'h'});
+    for(let i=1;i<=mx;i++){cnt[i]+=cnt[i-1];S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'accum',ai:i,mx,log:`cnt[${i}]+=${i>0?cnt[i-1]:0} = ${cnt[i]}`,lt:'i'});}
+    S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'place',ai:-1,mx,log:'Place elements in output',lt:'h'});
+    for(let i=n-1;i>=0;i--){out[cnt[a[i]]-1]=a[i];cnt[a[i]]--;S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'place',ai:i,mx,log:`Place ${a[i]} at out[${cnt[a[i]]}]`,lt:'i'});}
+    S.push({a:[...a],cnt:[...cnt],out:[...out],ph:'done',ai:-1,mx,log:'✅ Counting Sort complete!',lt:'s'});return S;
+  }
+},
+radix:{name:'Radix Sort',cat:'Sorting',icon:'①',diff:'M',time:'O(N·K)',space:'O(N+K)',
+  desc:'Sort by each digit from least to most significant. Uses counting sort as subroutine per digit pass.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="10" min="4" max="14"></div>`,
+  render:'radix',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||10;
+    const a=rndArr(n,10,999);const mx=Math.max(...a);const digs=String(mx).length;const S=[];
+    S.push({a:[...a],bkts:Array.from({length:10},()=>[]),dg:0,digs,log:`Radix LSD: ${digs} passes needed`,lt:'i'});
+    for(let d=0;d<digs;d++){
+      const div=Math.pow(10,d);const bks=Array.from({length:10},()=>[]);
+      const nm=['ones','tens','hundreds'][d]||`10^${d}`;
+      S.push({a:[...a],bkts:bks.map(b=>[...b]),dg:d,digs,log:`Pass ${d+1}: sort by ${nm} digit`,lt:'h'});
+      for(let i=0;i<n;i++){const dv=Math.floor(a[i]/div)%10;bks[dv].push(a[i]);S.push({a:[...a],bkts:bks.map(b=>[...b]),dg:d,digs,ai:i,log:`${a[i]} → bucket[${dv}]`,lt:'i'});}
+      let idx=0;for(let b=0;b<10;b++)for(const v of bks[b])a[idx++]=v;
+      S.push({a:[...a],bkts:bks.map(b=>[...b]),dg:d,digs,log:`After ${nm} pass`,lt:'s'});
+    }
+    S.push({a:[...a],bkts:Array.from({length:10},()=>[]),dg:digs,digs,sorted:true,log:'✅ Radix Sort complete!',lt:'s'});return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━━━━ SEARCHING ━━━━━━━━━━━━━━━━━━━━━━━━━
+linear:{name:'Linear Search',cat:'Searching',icon:'→',diff:'E',time:'O(N)',space:'O(1)',
+  desc:'Check each element from start to end. No sorting needed. Simple but O(N) worst case.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="14" min="6" max="22"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||14;
+    const a=rndArr(n);const tgt=a[Math.floor(Math.random()*n)];const S=[];
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],found:-1,tgt,rng:[-1,-1],log:`Search for ${tgt}`,lt:'i'});
+    for(let i=0;i<n;i++){
+      S.push({a:[...a],cmp:[i],ss:[],sw:[],pv:[],found:-1,tgt,rng:[-1,-1],log:`a[${i}]=${a[i]} === ${tgt}?`,lt:'i'});
+      if(a[i]===tgt){S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],found:i,tgt,rng:[-1,-1],log:`✅ Found ${tgt} at index ${i}!`,lt:'s'});return S;}
+    }
+    S.push({a:[...a],cmp:[],ss:[],sw:[],pv:[],found:-2,tgt,rng:[-1,-1],log:`❌ ${tgt} not found`,lt:'w'});return S;
+  }
+},
+binary:{name:'Binary Search',cat:'Searching',icon:'⟨⟩',diff:'E',time:'O(log N)',space:'O(1)',
+  desc:'Halve the search space each time in a sorted array. Compare middle element; go left or right.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="16" min="6" max="28"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||16;
+    const a=rndArr(n).sort((x,y)=>x-y);const tgt=a[Math.floor(Math.random()*n)];
+    const S=[];const all=Array.from({length:n},(_,i)=>i);
+    S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-1,tgt,rng:[0,n-1],log:`Binary search for ${tgt}`,lt:'i'});
+    let lo=0,hi=n-1;
+    while(lo<=hi){
+      const mid=Math.floor((lo+hi)/2);
+      S.push({a:[...a],cmp:[mid],ss:all,sw:[],pv:[],found:-1,tgt,rng:[lo,hi],log:`[${lo}..${hi}] mid=${mid} val=${a[mid]}`,lt:'i'});
+      if(a[mid]===tgt){S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:mid,tgt,rng:[lo,hi],log:`✅ Found ${tgt} at ${mid}!`,lt:'s'});return S;}
+      else if(a[mid]<tgt){lo=mid+1;S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-1,tgt,rng:[lo,hi],log:`${a[mid]}<${tgt} → search right half`,lt:'i'});}
+      else{hi=mid-1;S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-1,tgt,rng:[lo,hi],log:`${a[mid]}>${tgt} → search left half`,lt:'i'});}
+    }
+    S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-2,tgt,rng:[-1,-1],log:`❌ ${tgt} not found`,lt:'w'});return S;
+  }
+},
+jump:{name:'Jump Search',cat:'Searching',icon:'⤳',diff:'E',time:'O(√N)',space:'O(1)',
+  desc:'Jump by √N to find the block, then do linear search within it. Optimal for sorted arrays with √N jumps.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="16" min="9" max="25"></div>`,
+  render:'bars',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||16;
+    const a=rndArr(n).sort((x,y)=>x-y);const tgt=a[Math.floor(Math.random()*n)];
+    const jmp=Math.floor(Math.sqrt(n));const S=[];const all=Array.from({length:n},(_,i)=>i);
+    S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-1,tgt,rng:[0,n-1],jmp,log:`Jump Search: step=√${n}=${jmp}`,lt:'i'});
+    let prev=0,cur=0;
+    while(cur<n&&a[cur]<tgt){
+      S.push({a:[...a],cmp:[cur],ss:all,sw:[],pv:[],found:-1,tgt,rng:[cur,Math.min(cur+jmp,n-1)],jmp,log:`Jump to ${cur}: ${a[cur]}<${tgt}`,lt:'i'});
+      prev=cur;cur+=jmp;
+    }
+    cur=Math.min(cur,n-1);
+    S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-1,tgt,rng:[prev,cur],jmp,log:`Block [${prev}..${cur}], linear search`,lt:'h'});
+    for(let i=prev;i<=cur;i++){
+      S.push({a:[...a],cmp:[i],ss:all,sw:[],pv:[],found:-1,tgt,rng:[prev,cur],jmp,log:`Linear: a[${i}]=${a[i]}`,lt:'i'});
+      if(a[i]===tgt){S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:i,tgt,rng:[prev,cur],jmp,log:`✅ Found ${tgt} at ${i}!`,lt:'s'});return S;}
+    }
+    S.push({a:[...a],cmp:[],ss:all,sw:[],pv:[],found:-2,tgt,rng:[-1,-1],jmp,log:'❌ Not found',lt:'w'});return S;
+  }
+},
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━ GRAPH ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+bfs:{name:'Breadth-First Search',cat:'Graph',icon:'◉',diff:'E',time:'O(V+E)',space:'O(V)',
+  desc:'Explore graph level by level using a queue. Discovers shortest path in unweighted graphs.',
+  config:'',render:'graph',generate(){
+    const {N,E}=makeGraph();const n=N.length;
+    const adj=Array.from({length:n},()=>[]);E.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a);});
+    const vis=new Set([0]),ve=new Set(),q=[0];const S=[];
+    S.push({N,E,vis:[0],ve:[],q:[...q],stk:undefined,cur:-1,log:'BFS from A',lt:'i'});
+    while(q.length){
+      const u=q.shift();
+      S.push({N,E,vis:[...vis],ve:[...ve],q:[...q],stk:undefined,cur:u,log:`Visit ${N[u].l}`,lt:'h'});
+      for(const v of adj[u])if(!vis.has(v)){vis.add(v);ve.add(`${Math.min(u,v)}-${Math.max(u,v)}`);q.push(v);S.push({N,E,vis:[...vis],ve:[...ve],q:[...q],stk:undefined,cur:u,log:`Discover ${N[v].l}`,lt:'s'});}
+    }
+    S.push({N,E,vis:[...vis],ve:[...ve],q:[],stk:undefined,cur:-1,log:'✅ BFS complete',lt:'s'});return S;
+  }
+},
+dfs:{name:'Depth-First Search',cat:'Graph',icon:'↯',diff:'E',time:'O(V+E)',space:'O(V)',
+  desc:'Explore depth-first using recursion/stack. Useful for connected components and cycle detection.',
+  config:'',render:'graph',generate(){
+    const {N,E}=makeGraph();const n=N.length;
+    const adj=Array.from({length:n},()=>[]);E.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a);});
+    const vis=new Set(),ve=new Set(),stk=[];const S=[];
+    S.push({N,E,vis:[],ve:[],q:undefined,stk:[],cur:-1,log:'DFS from A',lt:'i'});
+    function dfs(u){
+      vis.add(u);stk.push(u);
+      S.push({N,E,vis:[...vis],ve:[...ve],q:undefined,stk:[...stk],cur:u,log:`Enter ${N[u].l} | stack:[${stk.map(i=>N[i].l)}]`,lt:'h'});
+      for(const v of adj[u])if(!vis.has(v)){ve.add(`${Math.min(u,v)}-${Math.max(u,v)}`);dfs(v);}
+      stk.pop();S.push({N,E,vis:[...vis],ve:[...ve],q:undefined,stk:[...stk],cur:u,log:`Backtrack from ${N[u].l}`,lt:'w'});
+    }
+    dfs(0);S.push({N,E,vis:[...vis],ve:[...ve],q:undefined,stk:[],cur:-1,log:'✅ DFS complete',lt:'s'});return S;
+  }
+},
+dijkstra:{name:"Dijkstra's Shortest Path",cat:'Graph',icon:'⊹',diff:'M',time:'O((V+E)logV)',space:'O(V)',
+  desc:'Find shortest paths from source. Always expand minimum distance node. Non-negative weights only.',
+  config:'',render:'graph',generate(){
+    const {N,E}=makeGraph();const n=N.length;
+    const adj=Array.from({length:n},()=>[]);E.forEach(([a,b,w])=>{adj[a].push({t:b,w});adj[b].push({t:a,w});});
+    const dist=Array(n).fill(Infinity);dist[0]=0;const vis=new Set(),ve=new Set();const S=[];
+    S.push({N,E,vis:[],ve:[],dist:[...dist],cur:-1,log:"Dijkstra from A: init dist",lt:'i'});
+    for(let it=0;it<n;it++){
+      let u=-1;for(let v=0;v<n;v++)if(!vis.has(v)&&(u===-1||dist[v]<dist[u]))u=v;
+      if(dist[u]===Infinity)break;vis.add(u);
+      S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:u,log:`Process ${N[u].l} dist=${dist[u]}`,lt:'h'});
+      for(const {t:v,w} of adj[u])if(!vis.has(v)&&dist[u]+w<dist[v]){
+        dist[v]=dist[u]+w;ve.add(`${Math.min(u,v)}-${Math.max(u,v)}`);
+        S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:u,upd:v,log:`Relax ${N[u].l}→${N[v].l}: ${dist[v]}`,lt:'s'});
+      }
+    }
+    S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:-1,log:'✅ Shortest paths found',lt:'s'});return S;
+  }
+},
+prim:{name:"Prim's MST",cat:'Graph',icon:'✦',diff:'M',time:'O((V+E)logV)',space:'O(V)',
+  desc:'Grow MST greedily. Always add cheapest edge connecting tree to unvisited node.',
+  config:'',render:'graph',generate(){
+    const {N,E}=makeGraph();const n=N.length;
+    const adj=Array.from({length:n},()=>[]);E.forEach(([a,b,w])=>{adj[a].push({t:b,w});adj[b].push({t:a,w});});
+    const inT=new Set([0]),mst=new Set();const S=[];let tw=0;
+    S.push({N,E,vis:[0],ve:[],mstW:0,cur:0,log:"Prim's MST from A",lt:'i'});
+    while(inT.size<n){
+      let mw=Infinity,mu=-1,mv=-1;
+      for(const u of inT)for(const {t:v,w} of adj[u])if(!inT.has(v)){
+        S.push({N,E,vis:[...inT],ve:[...mst],mstW:tw,cur:u,cEdge:`${Math.min(u,v)}-${Math.max(u,v)}`,log:`Edge ${N[u].l}-${N[v].l}(w=${w})`,lt:'i'});
+        if(w<mw){mw=w;mu=u;mv=v;}
+      }
+      if(mv===-1)break;
+      inT.add(mv);mst.add(`${Math.min(mu,mv)}-${Math.max(mu,mv)}`);tw+=mw;
+      S.push({N,E,vis:[...inT],ve:[...mst],mstW:tw,cur:mv,log:`Add ${N[mu].l}-${N[mv].l}(${mw}) → total=${tw}`,lt:'s'});
+    }
+    S.push({N,E,vis:[...inT],ve:[...mst],mstW:tw,cur:-1,log:`✅ MST weight=${tw}`,lt:'s'});return S;
+  }
+},
+kruskal:{name:"Kruskal's MST",cat:'Graph',icon:'⋈',diff:'M',time:'O(E log E)',space:'O(V)',
+  desc:'Sort edges by weight. Add edge if it does not form cycle (Union-Find). Greedy MST algorithm.',
+  config:'',render:'graph',generate(){
+    const {N,E}=makeGraph();const n=N.length;
+    const se=[...E].sort((a,b)=>a[2]-b[2]);
+    const par=Array.from({length:n},(_,i)=>i),rnk=Array(n).fill(0);
+    function find(x){return par[x]===x?x:par[x]=find(par[x]);}
+    function unite(x,y){const px=find(x),py=find(y);if(px===py)return false;if(rnk[px]<rnk[py])par[px]=py;else if(rnk[px]>rnk[py])par[py]=px;else{par[py]=px;rnk[px]++;}return true;}
+    const mst=new Set(),rej=new Set();const S=[];let tw=0;
+    S.push({N,E,vis:[],ve:[],rj:[],log:'Kruskal: edges sorted by weight',lt:'i'});
+    for(const [a,b,w] of se){
+      const ek=`${Math.min(a,b)}-${Math.max(a,b)}`;
+      S.push({N,E,vis:[],ve:[...mst],rj:[...rej],cEdge:ek,log:`Edge ${N[a].l}-${N[b].l}(w=${w})`,lt:'h'});
+      if(unite(a,b)){mst.add(ek);tw+=w;S.push({N,E,vis:[],ve:[...mst],rj:[...rej],cEdge:ek,log:`✅ Add to MST → weight=${tw}`,lt:'s'});}
+      else{rej.add(ek);S.push({N,E,vis:[],ve:[...mst],rj:[...rej],cEdge:ek,log:'❌ Cycle! Skip',lt:'w'});}
+      if(mst.size===n-1)break;
+    }
+    S.push({N,E,vis:[],ve:[...mst],rj:[...rej],log:`✅ MST done! Weight=${tw}`,lt:'s'});return S;
+  }
+},
+bellman:{name:'Bellman-Ford',cat:'Graph',icon:'⟳',diff:'H',time:'O(V·E)',space:'O(V)',
+  desc:'Shortest paths with negative weights. Relax all edges V-1 times. Can detect negative cycles.',
+  config:'',render:'graph',generate(){
+    const {N,E}=makeGraph();const n=N.length;
+    const dist=Array(n).fill(Infinity);dist[0]=0;const vis=new Set([0]),ve=new Set();const S=[];
+    S.push({N,E,vis:[0],ve:[],dist:[...dist],cur:-1,log:'Bellman-Ford from A',lt:'i'});
+    for(let it=0;it<n-1;it++){
+      let chg=false;
+      S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:-1,log:`Iteration ${it+1}/${n-1}`,lt:'h'});
+      for(const [a,b,w] of E){
+        for(const [u,v] of[[a,b],[b,a]]){
+          if(dist[u]!==Infinity&&dist[u]+w<dist[v]){
+            dist[v]=dist[u]+w;vis.add(v);ve.add(`${Math.min(u,v)}-${Math.max(u,v)}`);chg=true;
+            S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:u,upd:v,log:`Relax ${N[u].l}→${N[v].l}: ${dist[v]}`,lt:'s'});
+          }
+        }
+      }
+      if(!chg){S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:-1,log:'No changes — converged',lt:'s'});break;}
+    }
+    S.push({N,E,vis:[...vis],ve:[...ve],dist:[...dist],cur:-1,log:'✅ Shortest paths found',lt:'s'});return S;
+  }
+},
+topo:{name:'Topological Sort',cat:'Graph',icon:'⊳',diff:'M',time:'O(V+E)',space:'O(V)',
+  desc:"Kahn's algorithm on DAG. Process nodes with in-degree 0. Result: linear ordering of dependencies.",
+  config:'',render:'graph',generate(){
+    const {N,E}=makeDAG();const n=N.length;
+    const adj=Array.from({length:n},()=>[]);const inD=Array(n).fill(0);
+    for(const [a,b] of E){adj[a].push(b);inD[b]++;}
+    const S=[],res=[],done=new Set(),q=[];
+    for(let i=0;i<n;i++)if(inD[i]===0)q.push(i);
+    S.push({N,E,directed:true,vis:[],ve:[],cur:-1,inD:[...inD],res:[...res],q:[...q],log:'In-degrees computed',lt:'i'});
+    while(q.length){
+      const u=q.shift();res.push(u);done.add(u);
+      S.push({N,E,directed:true,vis:[...done],ve:[],cur:u,inD:[...inD],res:[...res],q:[...q],log:`Process ${N[u].l} → [${res.map(i=>N[i].l)}]`,lt:'h'});
+      for(const v of adj[u]){inD[v]--;if(inD[v]===0){q.push(v);S.push({N,E,directed:true,vis:[...done],ve:[],cur:u,inD:[...inD],res:[...res],q:[...q],log:`${N[v].l} in-deg=0 → queue`,lt:'s'});}}
+    }
+    S.push({N,E,directed:true,vis:[...done],ve:[],cur:-1,inD:[...inD],res:[...res],q:[],log:`✅ Order: [${res.map(i=>N[i].l)}]`,lt:'s'});return S;
+  }
+},
+
+// ━━━━━━━━━━━━━━━━━━━━━━━━━ TREE ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+bstInsert:{name:'BST Insert',cat:'Tree',icon:'🌲',diff:'E',time:'O(log N)',space:'O(N)',
+  desc:'Insert into BST: go left if smaller, right if larger. Find empty spot and place node.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Values</span><input class="cfg-in" type="text" id="cfgSeq" value="50,30,70,20,40,60,80" style="width:145px"></div>`,
+  render:'tree',generate(){
+    const vals=(document.getElementById('cfgSeq')?.value||'50,30,70,20,40,60,80').split(',').map(v=>parseInt(v)).filter(v=>!isNaN(v)).slice(0,9);
+    const S=[];let root=null;
+    function ins(nd,v,p){
+      if(!nd)return{val:v,left:null,right:null};
+      if(v<nd.val){S.push({tree:dcTree(root),hl:nd.val,path:[...p,nd.val],ins:v,log:`${v}<${nd.val} → LEFT`,lt:'i'});nd.left=ins(nd.left,v,[...p,nd.val]);}
+      else{S.push({tree:dcTree(root),hl:nd.val,path:[...p,nd.val],ins:v,log:`${v}≥${nd.val} → RIGHT`,lt:'i'});nd.right=ins(nd.right,v,[...p,nd.val]);}
+      return nd;
+    }
+    S.push({tree:null,hl:null,path:[],ins:null,log:'Empty BST',lt:'i'});
+    for(const v of vals){S.push({tree:dcTree(root),hl:null,path:[],ins:v,log:`Inserting ${v}`,lt:'h'});root=ins(root,v,[]);S.push({tree:dcTree(root),hl:v,path:[],ins:null,log:`✅ Inserted ${v}`,lt:'s'});}
+    return S;
+  }
+},
+avl:{name:'AVL Tree Insert',cat:'Tree',icon:'⚖',diff:'H',time:'O(log N)',space:'O(N)',
+  desc:'Self-balancing BST. After each insert, check balance factor and rotate (LL/RR/LR/RL) to keep tree balanced.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Values</span><input class="cfg-in" type="text" id="cfgSeq" value="10,20,30,40,50,25" style="width:145px"></div>`,
+  render:'tree',generate(){
+    const vals=(document.getElementById('cfgSeq')?.value||'10,20,30,40,50,25').split(',').map(v=>parseInt(v)).filter(v=>!isNaN(v)).slice(0,8);
+    const S=[];let root=null;
+    function ht(n){return n?n.h:0;}
+    function upH(n){if(n)n.h=1+Math.max(ht(n.left),ht(n.right));}
+    function bf(n){return n?ht(n.left)-ht(n.right):0;}
+    function rR(y){const x=y.left,T=x.right;x.right=y;y.left=T;upH(y);upH(x);S.push({tree:dcTree(root||x),hl:x.val,path:[],ins:null,log:`Right rotate at ${y.val}`,lt:'h'});return x;}
+    function rL(x){const y=x.right,T=y.left;y.left=x;x.right=T;upH(x);upH(y);S.push({tree:dcTree(root||y),hl:y.val,path:[],ins:null,log:`Left rotate at ${x.val}`,lt:'h'});return y;}
+    function ins(nd,v){
+      if(!nd)return{val:v,h:1,left:null,right:null};
+      if(v<nd.val){S.push({tree:dcTree(root||nd),hl:nd.val,path:[],ins:v,log:`${v}<${nd.val}→left`,lt:'i'});nd.left=ins(nd.left,v);}
+      else{S.push({tree:dcTree(root||nd),hl:nd.val,path:[],ins:v,log:`${v}≥${nd.val}→right`,lt:'i'});nd.right=ins(nd.right,v);}
+      upH(nd);const b=bf(nd);
+      if(b>1&&v<nd.left.val)return rR(nd);
+      if(b<-1&&v>nd.right.val)return rL(nd);
+      if(b>1&&v>nd.left.val){nd.left=rL(nd.left);return rR(nd);}
+      if(b<-1&&v<nd.right.val){nd.right=rR(nd.right);return rL(nd);}
+      return nd;
+    }
+    S.push({tree:null,hl:null,path:[],ins:null,log:'Empty AVL tree',lt:'i'});
+    for(const v of vals){S.push({tree:dcTree(root),hl:null,path:[],ins:v,log:`Insert ${v}`,lt:'h'});root=ins(root,v);S.push({tree:dcTree(root),hl:v,path:[],ins:null,log:`✅ Inserted ${v} | balanced`,lt:'s'});}
+    return S;
+  }
+},
+heapInsert:{name:'Max-Heap Insert',cat:'Tree',icon:'⬆',diff:'E',time:'O(log N)',space:'O(N)',
+  desc:'Insert at end, then bubble up. Swap with parent while new element is larger.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Values</span><input class="cfg-in" type="text" id="cfgSeq" value="3,10,5,15,8,2,12,20" style="width:145px"></div>`,
+  render:'tree',generate(){
+    const vals=(document.getElementById('cfgSeq')?.value||'3,10,5,15,8,2,12,20').split(',').map(v=>parseInt(v)).filter(v=>!isNaN(v)).slice(0,10);
+    const S=[],hp=[];
+    function h2t(a){if(!a.length)return null;function b(i){if(i>=a.length)return null;return{val:a[i],left:b(2*i+1),right:b(2*i+2)};}return b(0);}
+    S.push({tree:null,hp:[],hl:-1,sw:[],ins:null,log:'Empty Max-Heap',lt:'i'});
+    for(const v of vals){
+      hp.push(v);let i=hp.length-1;
+      S.push({tree:h2t(hp),hp:[...hp],hl:i,sw:[],ins:v,log:`Insert ${v} at ${i}`,lt:'i'});
+      while(i>0){const p=Math.floor((i-1)/2);S.push({tree:h2t(hp),hp:[...hp],hl:i,sw:[],ins:null,log:`Compare ${hp[i]} vs parent ${hp[p]}`,lt:'i'});if(hp[i]>hp[p]){[hp[i],hp[p]]=[hp[p],hp[i]];S.push({tree:h2t(hp),hp:[...hp],hl:p,sw:[i,p],ins:null,log:`Swap! Bubble up`,lt:'h'});i=p;}else{S.push({tree:h2t(hp),hp:[...hp],hl:i,sw:[],ins:null,log:'Heap property OK',lt:'s'});break;}}
+      S.push({tree:h2t(hp),hp:[...hp],hl:0,sw:[],ins:null,log:`✅ Inserted ${v}. Root=${hp[0]}`,lt:'s'});
+    }
+    return S;
+  }
+},
+inorder:{name:'Tree Traversals',cat:'Tree',icon:'↙↗',diff:'E',time:'O(N)',space:'O(N)',
+  desc:'Inorder (left-root-right), Preorder (root-left-right), Postorder (left-right-root) traversals visualized.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Traversal</span><select class="cfg-in" id="cfgTrav" style="width:110px"><option value="inorder">Inorder</option><option value="preorder">Preorder</option><option value="postorder">Postorder</option></select></div>`,
+  render:'tree',generate(){
+    const mode=document.getElementById('cfgTrav')?.value||'inorder';
+    const vals=[50,30,70,20,40,60,80];let root=null;
+    function bi(nd,v){if(!nd)return{val:v,left:null,right:null};if(v<nd.val)nd.left=bi(nd.left,v);else nd.right=bi(nd.right,v);return nd;}
+    for(const v of vals)root=bi(root,v);
+    const S=[],visited=[];
+    S.push({tree:dcTree(root),hl:null,path:[],ins:null,visited:[],mode,log:`${mode} traversal`,lt:'i'});
+    function inOrd(nd){if(!nd)return;inOrd(nd.left);visited.push(nd.val);S.push({tree:dcTree(root),hl:nd.val,path:[...visited],ins:null,visited:[...visited],mode,log:`Visit ${nd.val} [${visited.join(',')}]`,lt:'h'});inOrd(nd.right);}
+    function preOrd(nd){if(!nd)return;visited.push(nd.val);S.push({tree:dcTree(root),hl:nd.val,path:[...visited],ins:null,visited:[...visited],mode,log:`Visit ${nd.val}`,lt:'h'});preOrd(nd.left);preOrd(nd.right);}
+    function postOrd(nd){if(!nd)return;postOrd(nd.left);postOrd(nd.right);visited.push(nd.val);S.push({tree:dcTree(root),hl:nd.val,path:[...visited],ins:null,visited:[...visited],mode,log:`Visit ${nd.val}`,lt:'h'});}
+    if(mode==='inorder')inOrd(root);else if(mode==='preorder')preOrd(root);else postOrd(root);
+    S.push({tree:dcTree(root),hl:null,path:[...visited],ins:null,visited:[...visited],mode,log:`✅ Order: [${visited.join(',')}]`,lt:'s'});
+    return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━ BACKTRACKING ━━━━━━━━━━━━━━━━━━━━━━━
+nqueens:{name:'N-Queens',cat:'Backtracking',icon:'♛',diff:'M',time:'O(N!)',space:'O(N)',
+  desc:'Place N queens on N×N board with no conflicts. Backtrack whenever a queen threatens another.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Board Size (N)</span><input class="cfg-in" type="number" id="cfgN" value="6" min="4" max="8"></div>`,
+  render:'queens',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||6;
+    const S=[],board=Array(n).fill(-1);
+    function safe(row,col){for(let r=0;r<row;r++)if(board[r]===col||Math.abs(board[r]-col)===Math.abs(r-row))return false;return true;}
+    function solve(row){
+      if(row===n){S.push({board:[...board],n,hl:[],log:`✅ Solution found!`,lt:'s'});return true;}
+      for(let col=0;col<n;col++){
+        board[row]=col;
+        if(safe(row,col)){S.push({board:[...board],n,hl:[{r:row,c:col,t:'place'}],log:`Place queen row ${row+1} col ${col+1}`,lt:'i'});if(solve(row+1))return true;S.push({board:[...board],n,hl:[{r:row,c:col,t:'remove'}],log:`Backtrack row ${row+1} col ${col+1}`,lt:'w'});}
+        else{S.push({board:[...board],n,hl:[{r:row,c:col,t:'conflict'}],log:`Conflict at (${row+1},${col+1})`,lt:'w'});}
+        board[row]=-1;
+      }
+      return false;
+    }
+    S.push({board:Array(n).fill(-1),n,hl:[],log:`N-Queens N=${n}`,lt:'i'});solve(0);return S;
+  }
+},
+maze:{name:'Maze Solver',cat:'Backtracking',icon:'🌀',diff:'M',time:'O(4^N²)',space:'O(N²)',
+  desc:'Recursive backtracking maze solver. Try all 4 directions; backtrack on dead ends.',
+  config:'',render:'maze',generate(){
+    const grid=[[0,1,0,0,0,0,0,0,0,0],[0,1,0,1,1,1,1,1,0,1],[0,0,0,1,0,0,0,1,0,0],[1,1,0,1,0,1,0,1,1,0],[0,0,0,0,0,1,0,0,0,0],[0,1,1,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,1,0,0],[1,1,1,0,1,1,0,1,0,1],[0,0,0,0,1,0,0,0,0,0],[0,1,1,1,1,1,1,1,1,0]];
+    const rows=grid.length,cols=grid[0].length;
+    const S=[],path=[],vis=Array.from({length:rows},()=>Array(cols).fill(false)),dead=Array.from({length:rows},()=>Array(cols).fill(false));
+    function solve(r,c){
+      if(r<0||c<0||r>=rows||c>=cols||grid[r][c]===1||vis[r][c])return false;
+      vis[r][c]=true;path.push([r,c]);
+      S.push({grid,path:path.map(p=>[...p]),dead:dead.map(d=>[...d]),log:`Try (${r},${c})`,lt:'i'});
+      if(r===rows-1&&c===cols-1){S.push({grid,path:path.map(p=>[...p]),dead:dead.map(d=>[...d]),log:'✅ Exit!',lt:'s'});return true;}
+      for(const [dr,dc] of[[1,0],[0,1],[-1,0],[0,-1]])if(solve(r+dr,c+dc))return true;
+      dead[r][c]=true;path.pop();
+      S.push({grid,path:path.map(p=>[...p]),dead:dead.map(d=>[...d]),log:`Dead end (${r},${c})`,lt:'w'});
+      return false;
+    }
+    S.push({grid,path:[],dead:dead.map(d=>[...d]),log:'Start maze solver',lt:'i'});solve(0,0);return S;
+  }
+},
+sudoku:{name:'Sudoku Solver',cat:'Backtracking',icon:'⊡',diff:'H',time:'O(9^N)',space:'O(N²)',
+  desc:'Constraint-based backtracking. Place 1-9 in empty cells; if conflict, try next number; if stuck, backtrack.',
+  config:'',render:'sudoku',generate(){
+    const board=[[5,3,0,0,7,0,0,0,0],[6,0,0,1,9,5,0,0,0],[0,9,8,0,0,0,0,6,0],[8,0,0,0,6,0,0,0,3],[4,0,0,8,0,3,0,0,1],[7,0,0,0,2,0,0,0,6],[0,6,0,0,0,0,2,8,0],[0,0,0,4,1,9,0,0,5],[0,0,0,0,8,0,0,7,9]];
+    const orig=board.map(r=>[...r]);const S=[];
+    function ok(b,r,col,num){
+      for(let i=0;i<9;i++)if(b[r][i]===num||b[i][col]===num)return false;
+      const br=Math.floor(r/3)*3,bc=Math.floor(col/3)*3;
+      for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(b[br+i][bc+j]===num)return false;
+      return true;
+    }
+    let cnt=0;
+    function solve(){
+      for(let r=0;r<9;r++)for(let col=0;col<9;col++){
+        if(board[r][col]===0){
+          for(let num=1;num<=9;num++){
+            if(ok(board,r,col,num)){
+              board[r][col]=num;cnt++;
+              if(cnt%8===0)S.push({board:board.map(r=>[...r]),orig,cur:[r,col],tried:num,log:`Try ${num} at (${r+1},${col+1})`,lt:'i'});
+              if(solve())return true;
+              board[r][col]=0;
+              if(cnt%8===0)S.push({board:board.map(r=>[...r]),orig,cur:[r,col],tried:0,log:`Backtrack (${r+1},${col+1})`,lt:'w'});
+            }
+          }
+          return false;
+        }
+      }
+      return true;
+    }
+    S.push({board:board.map(r=>[...r]),orig,cur:[-1,-1],tried:0,log:'Sudoku: backtracking solver',lt:'i'});
+    solve();
+    S.push({board:board.map(r=>[...r]),orig,cur:[-1,-1],tried:0,log:'✅ Sudoku solved!',lt:'s'});return S;
+  }
+},
+subsets:{name:'Subset Sum',cat:'Backtracking',icon:'∑',diff:'M',time:'O(2^N)',space:'O(N)',
+  desc:'Find all subsets summing to a target. Explore include/exclude decisions; backtrack when sum exceeds target.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Target</span><input class="cfg-in" type="number" id="cfgTarget" value="9" min="1" max="30" style="width:70px"></div>`,
+  render:'subset',generate(){
+    const nums=[2,3,6,7,4,1,5];const target=parseInt(document.getElementById('cfgTarget')?.value)||9;
+    const S=[],results=[];
+    function bt(idx,path,sum){
+      S.push({nums,path:[...path],sum,target,results:[...results],idx,log:`idx=${idx} sum=${sum} path=[${path}]`,lt:'i'});
+      if(sum===target){results.push([...path]);S.push({nums,path:[...path],sum,target,results:[...results],idx,found:true,log:`✅ Found subset: [${path}] = ${target}`,lt:'s'});}
+      if(sum>=target||idx>=nums.length)return;
+      path.push(nums[idx]);bt(idx+1,path,sum+nums[idx]);path.pop();
+      bt(idx+1,path,sum);
+    }
+    S.push({nums,path:[],sum:0,target,results:[],idx:0,log:`Find subsets summing to ${target}`,lt:'i'});
+    bt(0,[],0);
+    S.push({nums,path:[],sum:0,target,results:[...results],idx:nums.length,log:`✅ Found ${results.length} subsets`,lt:'s'});return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━ DYNAMIC PROGRAMMING ━━━━━━━━━━━━━━━━━
+fibonacci:{name:'Fibonacci DP',cat:'Dynamic Prog.',icon:'Φ',diff:'E',time:'O(N)',space:'O(N)',
+  desc:'Compute Fibonacci using memoization. Avoid recomputing by caching results in a table.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">N</span><input class="cfg-in" type="number" id="cfgN" value="12" min="5" max="20"></div>`,
+  render:'dp1d',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||12;
+    const dp=Array(n+1).fill(-1);const S=[];
+    S.push({dp:[...dp],n,cur:-1,prev:[-1,-1],log:`Fibonacci(${n}) with memoization`,lt:'i'});
+    dp[0]=0;dp[1]=1;
+    S.push({dp:[...dp],n,cur:0,prev:[-1,-1],log:'F(0)=0 F(1)=1 base cases',lt:'i'});
+    for(let i=2;i<=n;i++){
+      S.push({dp:[...dp],n,cur:i,prev:[i-1,i-2],log:`F(${i}) = F(${i-1}) + F(${i-2}) = ${dp[i-1]}+${dp[i-2]}`,lt:'h'});
+      dp[i]=dp[i-1]+dp[i-2];
+      S.push({dp:[...dp],n,cur:i,prev:[i-1,i-2],log:`F(${i}) = ${dp[i]}`,lt:'s'});
+    }
+    S.push({dp:[...dp],n,cur:n,prev:[-1,-1],log:`✅ F(${n}) = ${dp[n]}`,lt:'s'});return S;
+  }
+},
+lcs:{name:'LCS — Longest Common Subsequence',cat:'Dynamic Prog.',icon:'≡',diff:'M',time:'O(M·N)',space:'O(M·N)',
+  desc:'Find the longest subsequence common to two strings using 2D DP table. Classic string DP.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">String A</span><input class="cfg-in" type="text" id="cfgA" value="ABCBDAB" style="width:100px"></div><div class="cfg-row"><span class="cfg-lbl">String B</span><input class="cfg-in" type="text" id="cfgB" value="BDCAB" style="width:100px"></div>`,
+  render:'dp2d',generate(){
+    const A=(document.getElementById('cfgA')?.value||'ABCBDAB').slice(0,7);
+    const B=(document.getElementById('cfgB')?.value||'BDCAB').slice(0,6);
+    const m=A.length,n=B.length;
+    const dp=Array.from({length:m+1},()=>Array(n+1).fill(0));const S=[];
+    S.push({dp:dp.map(r=>[...r]),A,B,cur:[-1,-1],log:`LCS of "${A}" and "${B}"`,lt:'i'});
+    for(let i=1;i<=m;i++){
+      for(let j=1;j<=n;j++){
+        S.push({dp:dp.map(r=>[...r]),A,B,cur:[i,j],log:`i=${i}(${A[i-1]}) j=${j}(${B[j-1]})`,lt:'i'});
+        if(A[i-1]===B[j-1]){dp[i][j]=dp[i-1][j-1]+1;S.push({dp:dp.map(r=>[...r]),A,B,cur:[i,j],match:true,log:`Match '${A[i-1]}' → dp[${i}][${j}]=${dp[i][j]}`,lt:'s'});}
+        else{dp[i][j]=Math.max(dp[i-1][j],dp[i][j-1]);S.push({dp:dp.map(r=>[...r]),A,B,cur:[i,j],match:false,log:`No match → max(${dp[i-1][j]},${dp[i][j-1]})=${dp[i][j]}`,lt:'h'});}
+      }
+    }
+    S.push({dp:dp.map(r=>[...r]),A,B,cur:[m,n],log:`✅ LCS length = ${dp[m][n]}`,lt:'s'});return S;
+  }
+},
+knapsack:{name:'0/1 Knapsack',cat:'Dynamic Prog.',icon:'🎒',diff:'M',time:'O(N·W)',space:'O(N·W)',
+  desc:'Maximize value within weight limit. For each item, decide include or exclude using 2D DP.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Capacity</span><input class="cfg-in" type="number" id="cfgW" value="10" min="5" max="15"></div>`,
+  render:'dp2d',generate(){
+    const W=parseInt(document.getElementById('cfgW')?.value)||10;
+    const items=[{w:2,v:6},{w:2,v:10},{w:3,v:12},{w:5,v:14},{w:4,v:8}];
+    const n=items.length;
+    const dp=Array.from({length:n+1},()=>Array(W+1).fill(0));const S=[];
+    const rowLabels=['∅',...items.map((it,i)=>`item${i+1}`)];
+    S.push({dp:dp.map(r=>[...r]),A:rowLabels.join(''),B:'weights',cur:[-1,-1],items,W,log:`0/1 Knapsack W=${W}`,lt:'i'});
+    for(let i=1;i<=n;i++){
+      const {w,v}=items[i-1];
+      for(let j=0;j<=W;j++){
+        S.push({dp:dp.map(r=>[...r]),A:rowLabels.join(''),B:'',cur:[i,j],items,W,log:`Item${i}(w=${w},v=${v}) cap=${j}`,lt:'i'});
+        if(w>j){dp[i][j]=dp[i-1][j];S.push({dp:dp.map(r=>[...r]),A:'',B:'',cur:[i,j],items,W,log:`Can't fit → ${dp[i][j]}`,lt:'i'});}
+        else{dp[i][j]=Math.max(dp[i-1][j],dp[i-1][j-w]+v);S.push({dp:dp.map(r=>[...r]),A:'',B:'',cur:[i,j],items,W,log:`max(skip=${dp[i-1][j]},take=${dp[i-1][j-w]+v})=${dp[i][j]}`,lt:dp[i-1][j-w]+v>dp[i-1][j]?'s':'h'});}
+      }
+    }
+    S.push({dp:dp.map(r=>[...r]),A:'',B:'',cur:[n,W],items,W,log:`✅ Max value = ${dp[n][W]}`,lt:'s'});return S;
+  }
+},
+coinchange:{name:'Coin Change',cat:'Dynamic Prog.',icon:'¢',diff:'M',time:'O(N·Amount)',space:'O(Amount)',
+  desc:'Minimum coins to make an amount. Classic 1D DP. dp[i] = min coins for amount i.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Amount</span><input class="cfg-in" type="number" id="cfgN" value="11" min="5" max="25"></div>`,
+  render:'dp1d',generate(){
+    const amt=parseInt(document.getElementById('cfgN')?.value)||11;
+    const coins=[1,2,5];const dp=Array(amt+1).fill(Infinity);dp[0]=0;const S=[];
+    S.push({dp:[...dp].map(v=>v===Infinity?-1:v),n:amt,cur:-1,prev:[],log:`Coin change: amount=${amt}, coins=${coins}`,lt:'i'});
+    for(let i=1;i<=amt;i++){
+      S.push({dp:[...dp].map(v=>v===Infinity?-1:v),n:amt,cur:i,prev:[],log:`Computing dp[${i}]`,lt:'h'});
+      for(const coin of coins){
+        if(coin<=i&&dp[i-coin]+1<dp[i]){
+          dp[i]=dp[i-coin]+1;
+          S.push({dp:[...dp].map(v=>v===Infinity?-1:v),n:amt,cur:i,prev:[i-coin],log:`coin=${coin}: dp[${i-coin}]+1=${dp[i]}`,lt:'s'});
+        }
+      }
+    }
+    S.push({dp:[...dp].map(v=>v===Infinity?-1:v),n:amt,cur:amt,prev:[],log:`✅ Min coins for ${amt} = ${dp[amt]===Infinity?'impossible':dp[amt]}`,lt:'s'});return S;
+  }
+},
+lis:{name:'Longest Increasing Subsequence',cat:'Dynamic Prog.',icon:'↗',diff:'M',time:'O(N²)',space:'O(N)',
+  desc:'Find the longest strictly increasing subsequence. dp[i] = length of LIS ending at index i.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Array Size</span><input class="cfg-in" type="number" id="cfgN" value="10" min="5" max="16"></div>`,
+  render:'dp1d',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||10;
+    const a=rndArr(n,1,30);const dp=Array(n).fill(1);const S=[];
+    S.push({dp:[...dp],a:[...a],n,cur:-1,prev:[],log:`LIS on [${a}]`,lt:'i'});
+    for(let i=1;i<n;i++){
+      S.push({dp:[...dp],a:[...a],n,cur:i,prev:[],log:`Extend LIS ending at a[${i}]=${a[i]}`,lt:'h'});
+      for(let j=0;j<i;j++){
+        S.push({dp:[...dp],a:[...a],n,cur:i,prev:[j],log:`a[${j}]=${a[j]} < a[${i}]=${a[i]}? dp[${j}]+1=${dp[j]+1}`,lt:'i'});
+        if(a[j]<a[i]&&dp[j]+1>dp[i]){dp[i]=dp[j]+1;S.push({dp:[...dp],a:[...a],n,cur:i,prev:[j],log:`Updated dp[${i}]=${dp[i]}`,lt:'s'});}
+      }
+    }
+    const mx=Math.max(...dp);
+    S.push({dp:[...dp],a:[...a],n,cur:dp.indexOf(mx),prev:[],log:`✅ LIS length = ${mx}`,lt:'s'});return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━━━ STRING ━━━━━━━━━━━━━━━━━━━━━━━━━
+kmp:{name:'KMP String Search',cat:'String',icon:'⌕',diff:'H',time:'O(N+M)',space:'O(M)',
+  desc:"Knuth-Morris-Pratt: precompute failure function to skip redundant comparisons. O(N+M) string search.",
+  config:`<div class="cfg-row"><span class="cfg-lbl">Text</span><input class="cfg-in" type="text" id="cfgText" value="ABABCABABABCAB" style="width:155px"></div><div class="cfg-row"><span class="cfg-lbl">Pattern</span><input class="cfg-in" type="text" id="cfgPat" value="ABABCAB" style="width:155px"></div>`,
+  render:'string',generate(){
+    const text=(document.getElementById('cfgText')?.value||'ABABCABABABCAB').toUpperCase().slice(0,20);
+    const pat=(document.getElementById('cfgPat')?.value||'ABABCAB').toUpperCase().slice(0,10);
+    const n=text.length,m=pat.length;const S=[];const found=[];
+    const lps=Array(m).fill(0);let len=0,i=1;
+    S.push({text,pat,ti:-1,pi:-1,lps:[...lps],found:[],phase:'lps',log:'Build LPS (failure function)',lt:'i'});
+    while(i<m){
+      if(pat[i]===pat[len]){lps[i]=++len;S.push({text,pat,ti:-1,pi:i,lps:[...lps],found:[],phase:'lps',log:`lps[${i}]=${len}`,lt:'s'});i++;}
+      else if(len>0){S.push({text,pat,ti:-1,pi:i,lps:[...lps],found:[],phase:'lps',log:`Mismatch, len=${len}→${lps[len-1]}`,lt:'w'});len=lps[len-1];}
+      else{lps[i]=0;S.push({text,pat,ti:-1,pi:i,lps:[...lps],found:[],phase:'lps',log:`lps[${i}]=0`,lt:'i'});i++;}
+    }
+    S.push({text,pat,ti:0,pi:0,lps:[...lps],found:[],phase:'search',log:'LPS ready. Searching...',lt:'h'});
+    let ti=0,pi=0;
+    while(ti<n){
+      S.push({text,pat,ti,pi,lps:[...lps],found:[...found],phase:'search',log:`text[${ti}]=${text[ti]} pat[${pi}]=${pat[pi]}`,lt:'i'});
+      if(text[ti]===pat[pi]){ti++;pi++;S.push({text,pat,ti,pi,lps:[...lps],found:[...found],phase:'search',log:'Match!',lt:'s'});}
+      if(pi===m){found.push(ti-pi);S.push({text,pat,ti,pi,lps:[...lps],found:[...found],phase:'search',log:`✅ Found at ${ti-pi}!`,lt:'s'});pi=lps[pi-1];}
+      else if(ti<n&&text[ti]!==pat[pi]){if(pi>0){S.push({text,pat,ti,pi,lps:[...lps],found:[...found],phase:'search',log:`Mismatch, pi→${lps[pi-1]}`,lt:'w'});pi=lps[pi-1];}else ti++;}
+    }
+    S.push({text,pat,ti,pi,lps:[...lps],found:[...found],phase:'done',log:`✅ Found at: [${found.join(',')||'none'}]`,lt:'s'});return S;
+  }
+},
+palindrome:{name:'Palindrome Check',cat:'String',icon:'↔',diff:'E',time:'O(N)',space:'O(1)',
+  desc:'Two-pointer approach: compare characters from both ends, move inward. Stop on mismatch.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">String</span><input class="cfg-in" type="text" id="cfgStr" value="racecar" style="width:130px"></div>`,
+  render:'string',generate(){
+    const s=(document.getElementById('cfgStr')?.value||'racecar').toLowerCase();
+    const S=[];let lo=0,hi=s.length-1;
+    S.push({text:s,pat:'',ti:lo,pi:hi,lps:[],found:[],phase:'pal',log:`Check palindrome: "${s}"`,lt:'i'});
+    while(lo<=hi){
+      S.push({text:s,pat:'',ti:lo,pi:hi,lps:[],found:[],phase:'pal',log:`Compare s[${lo}]='${s[lo]}' and s[${hi}]='${s[hi]}'`,lt:'i'});
+      if(s[lo]!==s[hi]){S.push({text:s,pat:'',ti:lo,pi:hi,lps:[],found:[-1],phase:'pal',log:`'${s[lo]}'≠'${s[hi]}' → NOT palindrome`,lt:'w'});return S;}
+      S.push({text:s,pat:'',ti:lo,pi:hi,lps:[],found:[],phase:'pal',log:`'${s[lo]}'='${s[hi]}' ✓ Move inward`,lt:'s'});
+      lo++;hi--;
+    }
+    S.push({text:s,pat:'',ti:lo,pi:hi,lps:[],found:[1],phase:'pal',log:`✅ "${s}" IS a palindrome!`,lt:'s'});return S;
+  }
+},
+anagram:{name:'Anagram Detection',cat:'String',icon:'⇌',diff:'E',time:'O(N)',space:'O(1)',
+  desc:'Count character frequencies. Two strings are anagrams if they have identical character counts.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">String A</span><input class="cfg-in" type="text" id="cfgA" value="listen" style="width:100px"></div><div class="cfg-row"><span class="cfg-lbl">String B</span><input class="cfg-in" type="text" id="cfgB" value="silent" style="width:100px"></div>`,
+  render:'string',generate(){
+    const a=(document.getElementById('cfgA')?.value||'listen').toLowerCase();
+    const b=(document.getElementById('cfgB')?.value||'silent').toLowerCase();
+    const freqA={},freqB={};const S=[];
+    S.push({text:a,pat:b,ti:-1,pi:-1,lps:[],found:[],phase:'anagram',freqA:{...freqA},freqB:{...freqB},log:`Anagram: "${a}" vs "${b}"`,lt:'i'});
+    for(let i=0;i<a.length;i++){freqA[a[i]]=(freqA[a[i]]||0)+1;S.push({text:a,pat:b,ti:i,pi:-1,lps:[],found:[],phase:'anagram',freqA:{...freqA},freqB:{...freqB},log:`Count "${a[i]}" in A: ${freqA[a[i]]}`,lt:'i'});}
+    for(let i=0;i<b.length;i++){freqB[b[i]]=(freqB[b[i]]||0)+1;S.push({text:a,pat:b,ti:-1,pi:i,lps:[],found:[],phase:'anagram',freqA:{...freqA},freqB:{...freqB},log:`Count "${b[i]}" in B: ${freqB[b[i]]}`,lt:'i'});}
+    const allK=new Set([...Object.keys(freqA),...Object.keys(freqB)]);
+    let ok=true;
+    for(const k of allK){if(freqA[k]!==freqB[k]){ok=false;S.push({text:a,pat:b,ti:-1,pi:-1,lps:[],found:[-1],phase:'anagram',freqA,freqB,log:`'${k}': A=${freqA[k]||0} ≠ B=${freqB[k]||0}`,lt:'w'});}else{S.push({text:a,pat:b,ti:-1,pi:-1,lps:[],found:[],phase:'anagram',freqA,freqB,log:`'${k}': both = ${freqA[k]}  ✓`,lt:'s'});}}
+    S.push({text:a,pat:b,ti:-1,pi:-1,lps:[],found:ok?[1]:[-1],phase:'anagram',freqA,freqB,log:ok?`✅ ANAGRAM!`:`❌ Not anagram`,lt:ok?'s':'w'});return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━━━ AUTOMATA ━━━━━━━━━━━━━━━━━━━━━━━━━
+dfa:{name:'DFA Simulation',cat:'Automata',icon:'⬡',diff:'M',time:'O(N)',space:'O(1)',
+  desc:"Deterministic Finite Automaton. Process input symbol by symbol; current state + symbol → next state. Accept if ending in an accept state.",
+  config:`<div class="cfg-row"><span class="cfg-lbl">Input string</span><input class="cfg-in" type="text" id="cfgDFA" value="aabba" style="width:110px"></div>`,
+  render:'dfa',generate(){
+    const input=(document.getElementById('cfgDFA')?.value||'aabba').replace(/[^ab]/g,'').slice(0,12)||'aabba';
+    const states=[{id:0,l:'q0',accept:false},{id:1,l:'q1',accept:true},{id:2,l:'q2',accept:false}];
+    const trans=[{f:0,t:1,s:'b'},{f:0,t:0,s:'a'},{f:1,t:1,s:'b'},{f:1,t:2,s:'a'},{f:2,t:1,s:'b'},{f:2,t:2,s:'a'}];
+    const S=[];let cur=0;
+    S.push({states,trans,cur,proc:[],rem:input.split(''),atr:null,log:`DFA accepts strings ending with 'b'. Input: "${input}"`,lt:'i'});
+    for(let i=0;i<input.length;i++){
+      const sym=input[i];const tr=trans.find(t=>t.f===cur&&t.s===sym);const nx=tr?tr.t:-1;
+      S.push({states,trans,cur,proc:input.slice(0,i).split(''),rem:input.slice(i).split(''),atr:{f:cur,t:nx,s:sym},log:`Read '${sym}': q${cur}→q${nx}`,lt:'h'});
+      cur=nx;
+      S.push({states,trans,cur,proc:input.slice(0,i+1).split(''),rem:input.slice(i+1).split(''),atr:null,log:`Now in state q${cur}`,lt:'i'});
+    }
+    const acc=states[cur]?.accept;
+    S.push({states,trans,cur,proc:input.split(''),rem:[],atr:null,accepted:acc,log:acc?`✅ ACCEPTED — q${cur} is accept state`:`❌ REJECTED — q${cur} is not accept`,lt:acc?'s':'w'});return S;
+  }
+},
+nfa:{name:'NFA Simulation',cat:'Automata',icon:'⬢',diff:'H',time:'O(N·2^S)',space:'O(S)',
+  desc:'Non-deterministic FA: multiple possible transitions per symbol. Track all possible current states simultaneously.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Input string</span><input class="cfg-in" type="text" id="cfgNFA" value="aab" style="width:110px"></div>`,
+  render:'dfa',generate(){
+    const input=(document.getElementById('cfgNFA')?.value||'aab').replace(/[^ab]/g,'').slice(0,10)||'aab';
+    const states=[{id:0,l:'q0',accept:false},{id:1,l:'q1',accept:false},{id:2,l:'q2',accept:true}];
+    const trans=[{f:0,t:0,s:'a'},{f:0,t:0,s:'b'},{f:0,t:1,s:'a'},{f:1,t:2,s:'b'}];
+    const S=[];let curSet=new Set([0]);
+    S.push({states,trans,cur:0,curSet:[...curSet],proc:[],rem:input.split(''),atr:null,isNFA:true,log:`NFA: accepts strings with 'ab' as substring. Input: "${input}"`,lt:'i'});
+    for(let i=0;i<input.length;i++){
+      const sym=input[i];const nextSet=new Set();
+      for(const st of curSet){const trs=trans.filter(t=>t.f===st&&t.s===sym);for(const t of trs)nextSet.add(t.t);}
+      S.push({states,trans,cur:-1,curSet:[...curSet],proc:input.slice(0,i).split(''),rem:input.slice(i).split(''),atr:null,isNFA:true,log:`Read '${sym}': states {${[...curSet].join(',')}}→{${[...nextSet].join(',')}}`,lt:'h'});
+      curSet=nextSet;
+      S.push({states,trans,cur:-1,curSet:[...curSet],proc:input.slice(0,i+1).split(''),rem:input.slice(i+1).split(''),atr:null,isNFA:true,log:`Current states: {${[...curSet].map(x=>'q'+x).join(',')}}`,lt:'i'});
+    }
+    const acc=[...curSet].some(s=>states[s]?.accept);
+    S.push({states,trans,cur:-1,curSet:[...curSet],proc:input.split(''),rem:[],atr:null,accepted:acc,isNFA:true,log:acc?'✅ ACCEPTED':'❌ REJECTED',lt:acc?'s':'w'});return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━━ LINKED LIST ━━━━━━━━━━━━━━━━━━━━━━━
+llinsert:{name:'Linked List Insert',cat:'Linked List',icon:'⛓',diff:'E',time:'O(1)/O(N)',space:'O(1)',
+  desc:'Insert node at head O(1), tail O(N), or middle O(N). Visualize pointer manipulation.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Values</span><input class="cfg-in" type="text" id="cfgSeq" value="10,20,30,40,50" style="width:140px"></div>`,
+  render:'linkedlist',generate(){
+    const vals=(document.getElementById('cfgSeq')?.value||'10,20,30,40,50').split(',').map(v=>parseInt(v)).filter(v=>!isNaN(v)).slice(0,8);
+    const S=[];let list=[];
+    S.push({list:[...list],cur:-1,ins:-1,log:'Empty linked list',lt:'i'});
+    for(let i=0;i<vals.length;i++){
+      S.push({list:[...list],cur:list.length-1,ins:vals[i],log:`Insert ${vals[i]} at tail`,lt:'h'});
+      list=[...list,vals[i]];
+      S.push({list:[...list],cur:list.length-1,ins:-1,log:`✅ Inserted ${vals[i]}`,lt:'s'});
+    }
+    const insertAt=Math.floor(vals.length/2);const newVal=99;
+    S.push({list:[...list],cur:-1,ins:newVal,log:`Insert ${newVal} at position ${insertAt}`,lt:'h'});
+    for(let i=0;i<=insertAt;i++)S.push({list:[...list],cur:i,ins:newVal,log:`Traverse to position ${insertAt}`,lt:'i'});
+    list=[...list.slice(0,insertAt),newVal,...list.slice(insertAt)];
+    S.push({list:[...list],cur:insertAt,ins:-1,log:`✅ Inserted ${newVal} at ${insertAt}`,lt:'s'});
+    return S;
+  }
+},
+llreverse:{name:'Linked List Reverse',cat:'Linked List',icon:'⇄',diff:'E',time:'O(N)',space:'O(1)',
+  desc:'Reverse a singly linked list in-place. Maintain prev, curr, next pointers and rewire connections.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Values</span><input class="cfg-in" type="text" id="cfgSeq" value="10,20,30,40,50" style="width:140px"></div>`,
+  render:'linkedlist',generate(){
+    const vals=(document.getElementById('cfgSeq')?.value||'10,20,30,40,50').split(',').map(v=>parseInt(v)).filter(v=>!isNaN(v)).slice(0,8);
+    const S=[];let list=[...vals];
+    S.push({list:[...list],cur:-1,ins:-1,prev:-1,log:'Original linked list',lt:'i'});
+    let prev=-1,cur=0;
+    while(cur<list.length){
+      S.push({list:[...list],cur,ins:-1,prev,log:`prev=${prev>=0?list[prev]:'null'} cur=${list[cur]}`,lt:'h'});
+      const nx=cur+1;prev=cur;cur=nx;
+      S.push({list:[...list],cur,ins:-1,prev,log:'Moved pointers',lt:'i'});
+    }
+    list.reverse();
+    S.push({list:[...list],cur:-1,ins:-1,prev:-1,log:`✅ Reversed: [${list.join('→')}]`,lt:'s'});return S;
+  }
+},
+// ━━━━━━━━━━━━━━━━━━━━━━━━ MATH ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+euclidean:{name:'Euclidean GCD',cat:'Math',icon:'÷',diff:'E',time:'O(log N)',space:'O(1)',
+  desc:'GCD by repeated remainder. gcd(a,b) = gcd(b, a mod b). Terminates when remainder = 0.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">A</span><input class="cfg-in" type="number" id="cfgA2" value="48" min="1" max="999" style="width:80px"></div><div class="cfg-row"><span class="cfg-lbl">B</span><input class="cfg-in" type="number" id="cfgB2" value="18" min="1" max="999" style="width:80px"></div>`,
+  render:'math',generate(){
+    let a=parseInt(document.getElementById('cfgA2')?.value)||48;
+    let b=parseInt(document.getElementById('cfgB2')?.value)||18;
+    const S=[],steps=[];
+    S.push({steps:[...steps],a,b,result:-1,log:`GCD(${a}, ${b})`,lt:'i'});
+    while(b!==0){
+      const r=a%b;steps.push({a,b,r});
+      S.push({steps:[...steps],a,b,result:-1,log:`${a} = ${Math.floor(a/b)}×${b} + ${r}`,lt:'h'});
+      a=b;b=r;
+      S.push({steps:[...steps],a,b,result:-1,log:`GCD(${a}, ${b})`,lt:'i'});
+    }
+    S.push({steps:[...steps],a,b,result:a,log:`✅ GCD = ${a}`,lt:'s'});return S;
+  }
+},
+sieve:{name:'Sieve of Eratosthenes',cat:'Math',icon:'∏',diff:'E',time:'O(N log log N)',space:'O(N)',
+  desc:'Find all primes up to N. Mark multiples of each prime as composite. Efficient prime sieve.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Limit N</span><input class="cfg-in" type="number" id="cfgN" value="50" min="20" max="100"></div>`,
+  render:'sieve',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||50;
+    const isPrime=Array(n+1).fill(true);isPrime[0]=isPrime[1]=false;const S=[];
+    S.push({isPrime:[...isPrime],n,cur:-1,marking:-1,log:`Sieve up to ${n}`,lt:'i'});
+    for(let p=2;p*p<=n;p++){
+      if(isPrime[p]){
+        S.push({isPrime:[...isPrime],n,cur:p,marking:-1,log:`Prime ${p}: mark multiples`,lt:'h'});
+        for(let j=p*p;j<=n;j+=p){isPrime[j]=false;S.push({isPrime:[...isPrime],n,cur:p,marking:j,log:`Mark ${j} = ${p}×${Math.floor(j/p)} composite`,lt:'w'});}
+      }
+    }
+    const primes=isPrime.reduce((acc,v,i)=>v?[...acc,i]:acc,[]);
+    S.push({isPrime:[...isPrime],n,cur:-1,marking:-1,log:`✅ Primes: [${primes.join(',')}]`,lt:'s'});return S;
+  }
+},
+pascal:{name:"Pascal's Triangle",cat:'Math',icon:'▽',diff:'E',time:'O(N²)',space:'O(N²)',
+  desc:'Build Pascal\'s triangle row by row. Each cell is the sum of the two cells above it.',
+  config:`<div class="cfg-row"><span class="cfg-lbl">Rows</span><input class="cfg-in" type="number" id="cfgN" value="9" min="3" max="12"></div>`,
+  render:'pascal',generate(){
+    const n=parseInt(document.getElementById('cfgN')?.value)||9;
+    const tri=[[1]];const S=[];
+    S.push({tri:tri.map(r=>[...r]),n,cur:[-1,-1],log:"Pascal's Triangle",lt:'i'});
+    for(let i=1;i<n;i++){
+      const row=[1];
+      for(let j=1;j<i;j++){
+        const v=tri[i-1][j-1]+tri[i-1][j];
+        S.push({tri:tri.map(r=>[...r]),n,cur:[i,j],log:`tri[${i}][${j}] = ${tri[i-1][j-1]}+${tri[i-1][j]} = ${v}`,lt:'h'});
+        row.push(v);
+      }
+      row.push(1);tri.push(row);
+      S.push({tri:tri.map(r=>[...r]),n,cur:[-1,-1],log:`Row ${i}: [${row}]`,lt:'s'});
+    }
+    S.push({tri:tri.map(r=>[...r]),n,cur:[-1,-1],log:`✅ Pascal's Triangle (${n} rows)`,lt:'s'});return S;
+  }
+},
+};
+
+// ═══════════════════ SIDEBAR BUILD ═══════════════════
+const CATS={};
+for(const[id,a]of Object.entries(ALGOS)){if(!CATS[a.cat])CATS[a.cat]=[];CATS[a.cat].push({id,...a});}
+function buildSidebar(filter=''){
+  const sb=document.getElementById('sbCats');sb.innerHTML='';
+  for(const[cat,algos]of Object.entries(CATS)){
+    const filtered=algos.filter(a=>!filter||a.name.toLowerCase().includes(filter.toLowerCase())||a.cat.toLowerCase().includes(filter.toLowerCase()));
+    if(!filtered.length)continue;
+    const catDiv=document.createElement('div');
+    catDiv.innerHTML=`<div class="cat-hdr"><span class="cat-nm">${cat}</span><span class="cat-cnt">${filtered.length}</span></div>`;
+    const body=document.createElement('div');body.className='cat-body';
+    for(const a of filtered){
+      const btn=document.createElement('button');btn.className='ab';btn.id='ab-'+a.id;
+      btn.innerHTML=`<span class="ab-icon">${a.icon}</span><span class="ab-name">${a.name}</span><span class="diff d${a.diff}">${a.diff}</span>`;
+      btn.onclick=()=>selectAlgo(a.id,btn);
+      body.appendChild(btn);
+    }
+    catDiv.appendChild(body);sb.appendChild(catDiv);
+  }
+}
+function filterAlgos(v){buildSidebar(v);}
+buildSidebar();
+
+// ═══════════════════ RENDER DISPATCHER ═══════════════════
+function renderStep(step){
+  clr();
+  const renders={bars:renderBars,counting:renderCounting,radix:renderRadix,graph:renderGraph,tree:renderTree,queens:renderQueens,maze:renderMaze,sudoku:renderSudoku,dp1d:renderDP1D,dp2d:renderDP2D,string:renderString,dfa:renderDFA,linkedlist:renderLL,math:renderMath,sieve:renderSieve,pascal:renderPascal,subset:renderSubset};
+  const fn=renders[ALGOS[curAlgo]?.render];
+  if(fn)try{fn(step);}catch(e){console.error(e);txt('Render error: '+e.message,cv.width/2,cv.height/2,{c:K.red,s:13});}
+}
+
+// ═══════════════════ RENDERERS ═══════════════════
+
+// ─── BARS (Sorting + Searching) ───
+function renderBars(step){
+  const a=step.a||[];if(!a.length)return;
+  const n=a.length,W=cv.width,H=cv.height;
+  const pL=45,pR=45,pT=65,pB=55;
+  const aw=W-pL-pR,bw=Math.max(7,Math.floor(aw/n)-2),sp=(aw-bw*n)/(n+1);
+  const mxH=H-pT-pB,mx=Math.max(...a,1);
+  const ss=new Set(step.ss||[]);
+  const rng=step.rng||[-1,-1];
+
+  // Range highlight background for search
+  if(rng[0]>=0){
+    const x0=pL+sp+rng[0]*(bw+sp)-sp/2,x1=pL+sp+rng[1]*(bw+sp)+bw+sp/2;
+    c.fillStyle=rgba(K.acc,.06);c.fillRect(x0,pT-12,x1-x0,mxH+18);
+  }
+  // Merge range
+  if(step.mrg&&step.mrg.length===2){
+    const [ml,mr]=step.mrg;
+    const x0=pL+sp+ml*(bw+sp)-sp/2,x1=pL+sp+mr*(bw+sp)+bw+sp/2;
+    c.fillStyle=rgba(K.pur,.07);c.fillRect(x0,pT-12,x1-x0,mxH+18);
+  }
+
+  for(let i=0;i<n;i++){
+    const x=pL+sp+i*(bw+sp);
+    const bh=Math.max(4,Math.round((a[i]/mx)*mxH));
+    const y=H-pB-bh;
+    let col='#1a1a2e',glow=null;
+    if(ss.has(i)){col=K.grn;glow=K.grn;}
+    if(step.mrg&&step.mrg.length===2&&i>=step.mrg[0]&&i<=step.mrg[1])col=rgba(K.pur,.85);
+    if((step.cmp||[]).includes(i)){col=K.yel;glow=K.yel;}
+    if((step.sw||[]).includes(i)){col=K.red;glow=K.red;}
+    if((step.pv||[]).includes(i)){col=K.org;glow=K.org;}
+    // Found (search)
+    if(step.found===i){col=K.grn;glow=K.grn;}
+    if(step.found===-2&&!ss.has(i))col=rgba(K.red,.4);
+
+    c.save();if(glow){c.shadowBlur=14;c.shadowColor=glow;}
+    const rad=Math.min(3,bw/2);
+    c.beginPath();c.moveTo(x+rad,y);c.lineTo(x+bw-rad,y);c.quadraticCurveTo(x+bw,y,x+bw,y+rad);
+    c.lineTo(x+bw,y+bh);c.lineTo(x,y+bh);c.lineTo(x,y+rad);c.quadraticCurveTo(x,y,x+rad,y);
+    c.closePath();c.fillStyle=col;c.fill();c.restore();
+    if(n<=18&&bw>=14)txt(a[i],x+bw/2,y-11,{s:9,c:K.t2,m:true});
+  }
+  // Comparison arrows
+  for(const i of(step.cmp||[])){const x=pL+sp+i*(bw+sp)+bw/2;txt('▼',x,pT-22,{s:13,c:K.yel});}
+  // Target line for search
+  if(step.tgt!==undefined&&step.found===undefined){
+    const ty=H-pB-Math.round((step.tgt/mx)*mxH);
+    c.save();c.strokeStyle=rgba(K.blu,.5);c.lineWidth=1;c.setLineDash([4,4]);
+    c.beginPath();c.moveTo(pL,ty);c.lineTo(W-pR,ty);c.stroke();c.setLineDash([]);c.restore();
+    txt(`target=${step.tgt}`,pL+4,ty-10,{s:9,c:K.blu,m:true,a:'left'});
+  }
+  // Legend
+  const leg=[{c:K.grn,l:'Sorted/Found'},{c:K.yel,l:'Compare'},{c:K.red,l:'Swap'},{c:K.org,l:'Pivot'}];
+  leg.forEach((lg,i)=>{const lx=W-pR-10-i*90;rr(lx-74,pT-34,8,8,2,lg.c,null);txt(lg.l,lx-62,pT-30,{s:9,c:K.t2,m:true,a:'left'});});
+}
+
+// ─── COUNTING SORT ───
+function renderCounting(step){
+  const {a,cnt,out,ph,ai,mx}=step;
+  const W=cv.width,H=cv.height,n=a.length;
+  const pT=50,pB=50;
+  const rowH=Math.min(70,(H-pT-pB-40)/3);
+  const bw=Math.min(38,Math.floor((W-80)/(Math.max(n,mx+1))));
+
+  // Row labels
+  function drawRow(label,arr,y,highlight,maxV){
+    txt(label,36,y+rowH/2,{s:10,c:K.t2,m:true,a:'right'});
+    arr.forEach((v,i)=>{
+      const x=50+i*bw;let bg=K.s2,border=K.br,tc=K.t2;
+      if(i===highlight){bg=K.yel;border=K.yel;tc=K.bg;}
+      if(v>0&&label!=='output'||label==='output'&&v>0){bg=rgba(K.acc,.18);border=K.acc;tc=K.tx;}
+      if(i===highlight&&label!=='arr'){bg=K.acc;border=K.acc;tc=K.tx;}
+      rr(x,y,bw-2,rowH-4,4,bg,border);
+      txt(v===0&&label==='cnt'?'0':v,x+bw/2-1,y+rowH/2,{s:11,m:true,c:tc});
+    });
+    // Index labels
+    arr.forEach((v,i)=>{txt(i,50+i*bw+bw/2-1,y+rowH+2,{s:8,c:K.t3,m:true});});
+  }
+
+  // Phase indicator
+  const phases=['Count frequencies','Prefix sums','Place elements','Done'];
+  const phI={count:0,accum:1,place:2,done:3}[ph]||0;
+  phases.forEach((p,i)=>{
+    const active=i===phI,done2=i<phI;
+    rr(W/2-phases.length*55+i*110+10,14,100,22,6,active?rgba(K.acc,.2):done2?rgba(K.grn,.1):K.s2,active?K.acc:done2?K.grn:K.br);
+    txt(p,W/2-phases.length*55+i*110+60,25,{s:9,c:active?K.acc:done2?K.grn:K.t2,m:true});
+  });
+
+  const y0=pT+30,y1=y0+rowH+20,y2=y1+rowH+20;
+  drawRow('input',a,y0,ph==='count'?ai:-1,mx);
+  const cntDisp=[...cnt];if(cntDisp.length>mx+2)cntDisp.length=mx+2;
+  drawRow('count',cntDisp,y1,ph==='accum'?ai:-1,mx);
+  drawRow('output',out,y2,ph==='place'?out.findIndex((_,i)=>i===ai):-1,n);
+  txt('INPUT ARRAY',36,y0-10,{s:8,c:K.t2,m:true,a:'right'});
+  txt('COUNT ARRAY',36,y1-10,{s:8,c:K.t2,m:true,a:'right'});
+  txt('OUTPUT ARRAY',36,y2-10,{s:8,c:K.t2,m:true,a:'right'});
+}
+
+// ─── RADIX SORT ───
+function renderRadix(step){
+  const {a,bkts,dg,digs,sorted}=step;
+  const W=cv.width,H=cv.height,n=a.length;
+  const bktH=Math.min(30,(H-120)/(Math.max(...bkts.map(b=>b.length),1)+1));
+  const bktW=Math.min(45,Math.floor((W-80)/10));
+
+  // Pass indicator
+  for(let d=0;d<digs;d++){
+    const active=d===dg,done2=d<dg;
+    rr(W/2+(d-digs/2)*90+10,8,80,20,5,active?rgba(K.acc,.2):done2?rgba(K.grn,.1):K.s2,active?K.acc:done2?K.grn:K.br);
+    txt(['ones','tens','hundreds'][d]||`10^${d}`,W/2+(d-digs/2)*90+50,18,{s:9,c:active?K.acc:done2?K.grn:K.t2,m:true});
+  }
+
+  // Array
+  const arrY=42;txt('Current Array:',10,arrY+8,{s:9,c:K.t2,a:'left',m:true});
+  a.forEach((v,i)=>{const x=120+i*48;rr(x,arrY,42,22,4,sorted?rgba(K.grn,.2):K.s2,sorted?K.grn:K.br);txt(v,x+21,arrY+11,{s:10,m:true,c:sorted?K.grn:K.tx});});
+
+  // Buckets
+  const bktTop=80;
+  txt('Buckets [0..9]:',10,bktTop-8,{s:9,c:K.t2,a:'left',m:true});
+  for(let b=0;b<10;b++){
+    const bx=30+b*bktW,by=bktTop;
+    rr(bx,by,bktW-3,22,4,K.s2,K.br);txt(b,bx+bktW/2-2,by+11,{s:10,m:true,c:K.t2});
+    bkts[b].forEach((v,j)=>{
+      const vy=by+26+j*(bktH+2);
+      rr(bx,vy,bktW-3,bktH,4,rgba(K.acc,.25),K.acc);
+      txt(v,bx+bktW/2-2,vy+bktH/2,{s:9,m:true,c:K.tx});
+    });
+  }
+}
+
+// ─── GRAPH ───
+function renderGraph(step){
+  const {N,E,vis=[],ve=[],cur=-1,q,stk,dist,upd,rj=[],cEdge,inD,res,directed}=step;
+  const visSet=new Set(vis),veSet=new Set(ve),rjSet=new Set(rj||[]);
+  const W=cv.width,H=cv.height;
+  function gp(nd){return nodePos(nd,W,H);}
+
+  // Draw edges
+  for(const [a,b,w] of E){
+    const pa=gp(N[a]),pb=gp(N[b]);
+    const ek=`${Math.min(a,b)}-${Math.max(a,b)}`;
+    const isVis=veSet.has(ek),isRej=rjSet.has(ek),isCurE=ek===cEdge;
+    let col=K.br,lw=1.5;
+    if(isVis){col=K.grn;lw=2.5;}
+    if(isRej){col=rgba(K.red,.5);lw=1.5;}
+    if(isCurE){col=K.yel;lw=3;}
+    c.save();if(isVis||isCurE){c.shadowBlur=8;c.shadowColor=col;}
+    if(directed){arr(pa.x,pa.y,pb.x,pb.y,col,lw,8);}
+    else{c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(pa.x,pa.y);c.lineTo(pb.x,pb.y);c.stroke();}
+    c.restore();
+    // Weight label (Dijkstra/Prim/Kruskal/Bellman)
+    if(w!==undefined&&dist!==undefined||step.mstW!==undefined||step.ve!==undefined&&E[0]&&E[0][2]!==undefined){
+      const mx=(pa.x+pb.x)/2,my=(pa.y+pb.y)/2;
+      const nx=(pb.y-pa.y)/Math.sqrt((pb.x-pa.x)**2+(pb.y-pa.y)**2+.001)*12;
+      const ny=-(pb.x-pa.x)/Math.sqrt((pb.x-pa.x)**2+(pb.y-pa.y)**2+.001)*12;
+      rr(mx+nx-9,my+ny-8,18,14,3,K.s1,K.br);
+      txt(w,mx+nx,my+ny,{s:8,c:K.t2,m:true});
+    }
+  }
+
+  // Draw nodes
+  const R=22;
+  for(const nd of N){
+    const {x,y}=gp(nd);const id=nd.id;
+    let fill=K.s2,stroke=K.br,tc=K.t2;
+    if(visSet.has(id)){fill=rgba(K.acc,.3);stroke=K.acc;tc=K.tx;}
+    if(id===cur){fill=K.grn;stroke=K.grn;tc=K.bg;}
+    if(id===(upd??-99)){fill=K.yel;stroke=K.yel;tc=K.bg;}
+    c.save();if(id===cur){c.shadowBlur=20;c.shadowColor=K.grn;}
+    c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke();c.restore();
+    txt(nd.l,x,y,{s:12,c:tc,w:'700'});
+    // Distance label
+    if(dist){const d=dist[id];rr(x-13,y-R-20,26,15,3,K.s1,K.br);txt(d===Infinity?'∞':d,x,y-R-12,{s:9,c:d===Infinity?K.t2:K.yel,m:true});}
+    // In-degree label for topo
+    if(inD){rr(x+R-2,y-R-2,16,13,3,K.s3,K.br);txt(inD[id],x+R+6,y-R+4,{s:8,c:K.blu,m:true});}
+  }
+
+  // Queue/Stack display
+  const items=q||stk;const isQ=q!==undefined;
+  if(items){
+    const lbl=isQ?'QUEUE':'STACK';const xo=12,yo=H-52;
+    txt(lbl,xo+4,yo-6,{s:8,c:K.t2,m:true,a:'left'});
+    items.slice(0,12).forEach((id,i)=>{
+      rr(xo+i*30,yo,26,22,4,rgba(isQ?K.acc:K.grn,.15),isQ?K.acc:K.grn);
+      txt(N[id].l,xo+i*30+13,yo+11,{s:11,c:isQ?K.acc:K.grn});
+    });
+  }
+  // Topo result
+  if(res&&res.length){
+    txt('Order: '+res.map(i=>N[i].l).join(' → '),W/2,H-18,{s:11,c:K.grn,m:true});
+  }
+  // MST weight
+  if(step.mstW!==undefined){
+    rr(W-90,H-44,80,26,6,rgba(K.grn,.1),K.grn);txt(`MST: ${step.mstW}`,W-50,H-31,{s:11,c:K.grn,m:true});
+  }
+}
+
+// ─── TREE ───
+function renderTree(step){
+  const {tree,hl,path=[],ins,hp,sw=[]}=step;
+  const W=cv.width,H=cv.height;
+  if(!tree){txt('Empty tree — add first element',W/2,H/2,{s:14,c:K.t2});return;}
+  const pathSet=new Set(path),swSet=new Set((sw||[]).map(i=>hp&&hp[i]));
+  function tH(nd){if(!nd)return 0;return 1+Math.max(tH(nd.left),tH(nd.right));}
+  const ht=tH(tree);
+  const topY=55,lvH=Math.min(72,(H-topY-40)/(ht||1)),spread=Math.min(W*.44,Math.pow(2,ht-1)*26);
+  function drawNode(nd,x,y,sp){
+    if(!nd)return;
+    const R=20;
+    if(nd.left){const cx=x-sp/2,cy=y+lvH;c.save();c.beginPath();c.moveTo(x,y+R);c.lineTo(cx,cy-R);c.strokeStyle=pathSet.has(nd.left.val)?K.grn:K.br;c.lineWidth=1.5;c.stroke();c.restore();drawNode(nd.left,cx,cy,sp/2);}
+    if(nd.right){const cx=x+sp/2,cy=y+lvH;c.save();c.beginPath();c.moveTo(x,y+R);c.lineTo(cx,cy-R);c.strokeStyle=pathSet.has(nd.right.val)?K.grn:K.br;c.lineWidth=1.5;c.stroke();c.restore();drawNode(nd.right,cx,cy,sp/2);}
+    let fill=K.s2,stroke=K.br,tc=K.t2;
+    if(pathSet.has(nd.val)){fill=rgba(K.acc,.25);stroke=K.acc;tc=K.tx;}
+    if(nd.val===hl){fill=K.grn;stroke=K.grn;tc=K.bg;}
+    if(swSet.has(nd.val)){fill=K.yel;stroke=K.yel;tc=K.bg;}
+    if(step.visited&&step.visited.includes(nd.val)){fill=rgba(K.grn,.25);stroke=K.grn;tc=K.grn;}
+    c.save();if(nd.val===hl){c.shadowBlur=16;c.shadowColor=K.grn;}
+    c.beginPath();c.arc(x,y,R,0,Math.PI*2);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2;c.stroke();
+    // Balance factor for AVL
+    if(nd.h!==undefined){txt(nd.h,x+R,y-R,{s:8,c:K.blu,m:true});}
+    c.restore();
+    txt(nd.val,x,y,{s:11,m:true,c:tc});
+  }
+  drawNode(tree,W/2,topY,spread);
+  if(ins!=null){rr(W/2-50,H-44,100,26,6,rgba(K.yel,.1),K.yel);txt(`Inserting: ${ins}`,W/2,H-31,{s:11,c:K.yel,m:true});}
+  if(step.visited&&step.visited.length){txt('Order: ['+step.visited.join(', ')+']',W/2,H-16,{s:10,c:K.grn,m:true});}
+}
+
+// ─── N-QUEENS ───
+function renderQueens(step){
+  const {board,n,hl=[]}=step;
+  const W=cv.width,H=cv.height;
+  const sz=Math.min(W,H)*.75,cell=sz/n;
+  const ox=(W-sz)/2,oy=(H-sz)/2;
+  for(let r=0;r<n;r++)for(let col2=0;col2<n;col2++){
+    const x=ox+col2*cell,y=oy+r*cell;
+    c.fillStyle=(r+col2)%2===0?'#151522':'#0f0f1c';c.fillRect(x,y,cell,cell);
+  }
+  c.strokeStyle=K.br;c.lineWidth=1;
+  for(let i=0;i<=n;i++){c.beginPath();c.moveTo(ox,oy+i*cell);c.lineTo(ox+sz,oy+i*cell);c.stroke();c.beginPath();c.moveTo(ox+i*cell,oy);c.lineTo(ox+i*cell,oy+sz);c.stroke();}
+  for(const h of hl){
+    const x=ox+h.c*cell,y=oy+h.r*cell;
+    c.fillStyle=h.t==='conflict'?rgba(K.red,.25):h.t==='place'?rgba(K.grn,.25):rgba(K.yel,.2);
+    c.fillRect(x,y,cell,cell);
+  }
+  for(let r=0;r<n;r++){
+    if(board[r]>=0){
+      const x=ox+board[r]*cell+cell/2,y=oy+r*cell+cell/2;
+      c.save();c.shadowBlur=14;c.shadowColor=K.grn;
+      c.font=`${cell*.6}px serif`;c.textAlign='center';c.textBaseline='middle';
+      c.fillText('♛',x,y);c.restore();
+    }
+  }
+}
+
+// ─── MAZE ───
+function renderMaze(step){
+  const {grid,path=[],dead}=step;
+  const W=cv.width,H=cv.height,rows=grid.length,cols=grid[0].length;
+  const cell=Math.min((W-60)/cols,(H-60)/rows);
+  const ox=(W-cell*cols)/2,oy=(H-cell*rows)/2;
+  const pathSet=new Set(path.map(([r,col2])=>`${r},${col2}`));
+  for(let r=0;r<rows;r++)for(let col2=0;col2<cols;col2++){
+    const x=ox+col2*cell,y=oy+r*cell,k=`${r},${col2}`;
+    let fill=K.s2;
+    if(grid[r][col2]===1)fill='#0a0a14';
+    else if(pathSet.has(k))fill=rgba(K.grn,.4);
+    else if(dead[r][col2])fill=rgba(K.red,.12);
+    c.fillStyle=fill;c.fillRect(x,y,cell-1,cell-1);
+  }
+  const fs=Math.min(cell*.6,18);
+  c.font=`${fs}px serif`;c.textAlign='center';c.textBaseline='middle';
+  c.fillText('🚀',ox+cell*.5,oy+cell*.5);
+  c.fillText('🏁',ox+(cols-.5)*cell-cell/2,oy+(rows-.5)*cell-cell/2);
+}
+
+// ─── SUDOKU ───
+function renderSudoku(step){
+  const {board,orig,cur}=step;
+  const W=cv.width,H=cv.height;
+  const sz=Math.min(W,H)*.82,cell=sz/9;
+  const ox=(W-sz)/2,oy=(H-sz)/2;
+  for(let r=0;r<9;r++)for(let col2=0;col2<9;col2++){
+    const x=ox+col2*cell,y=oy+r*cell;
+    const isOrig=orig[r][col2]!==0;
+    const isActive=r===cur[0]&&col2===cur[1];
+    c.fillStyle=isActive?rgba(K.yel,.15):isOrig?rgba(K.acc,.06):'transparent';
+    c.fillRect(x,y,cell,cell);
+    if(board[r][col2]!==0){
+      txt(board[r][col2],x+cell/2,y+cell/2,{s:14,c:isOrig?K.tx:K.grn,m:true,w:isOrig?'700':'600'});
+    }
+  }
+  // Grid lines
+  c.strokeStyle=K.br;c.lineWidth=.5;
+  for(let i=0;i<=9;i++){c.beginPath();c.moveTo(ox,oy+i*cell);c.lineTo(ox+sz,oy+i*cell);c.stroke();c.beginPath();c.moveTo(ox+i*cell,oy);c.lineTo(ox+i*cell,oy+sz);c.stroke();}
+  c.strokeStyle=K.acc;c.lineWidth=2;
+  for(let i=0;i<=9;i+=3){c.beginPath();c.moveTo(ox,oy+i*cell);c.lineTo(ox+sz,oy+i*cell);c.stroke();c.beginPath();c.moveTo(ox+i*cell,oy);c.lineTo(ox+i*cell,oy+sz);c.stroke();}
+}
+
+// ─── 1D DP ───
+function renderDP1D(step){
+  const {dp,n,cur,prev=[],a}=step;
+  const W=cv.width,H=cv.height;
+  const arr2=a||dp;const len=arr2.length;
+  if(!len)return;
+  const cellW=Math.min(52,(W-100)/len),cellH=44;
+  const ox=(W-cellW*len)/2,oy=H/2-20;
+
+  // For LIS: draw original array above
+  if(a){
+    txt('Array:',ox-8,oy-50,{s:9,c:K.t2,m:true,a:'right'});
+    a.forEach((v,i)=>{const x=ox+i*cellW;rr(x,oy-65,cellW-3,28,4,K.s2,K.br);txt(v,x+cellW/2-1,oy-51,{s:11,m:true,c:K.t2});});
+    txt('dp[]:',ox-8,oy+10,{s:9,c:K.t2,m:true,a:'right'});
+  }
+
+  dp.forEach((v,i)=>{
+    const x=ox+i*cellW;
+    const isC=i===cur,isP=(prev||[]).includes(i),done=i<cur||cur===-1;
+    let bg=K.s2,border=K.br,tc=K.t2;
+    if(v>0&&done){bg=rgba(K.acc,.18);border=K.acc;tc=K.tx;}
+    if(isP){bg=rgba(K.yel,.18);border=K.yel;tc=K.yel;}
+    if(isC){bg=rgba(K.grn,.2);border=K.grn;tc=K.grn;}
+    rr(x,oy,cellW-3,cellH,5,bg,border);
+    txt(v<0?'?':v,x+cellW/2-1,oy+cellH/2,{s:12,m:true,c:tc,w:'700'});
+    txt(i,x+cellW/2-1,oy+cellH+10,{s:8,c:K.t3,m:true});
+  });
+  if(cur>=0&&cur<dp.length&&dp[cur]>=0){
+    c.save();c.shadowBlur=12;c.shadowColor=K.grn;
+    c.strokeStyle=K.grn;c.lineWidth=2;c.beginPath();c.arc(ox+cur*cellW+cellW/2-1,oy+cellH/2,cellW/2-4,0,Math.PI*2);c.stroke();
+    c.restore();
+  }
+  // Arrows from prev
+  for(const p of(prev||[])){
+    if(p>=0&&cur>=0){
+      const px=ox+p*cellW+cellW/2-1,py=oy-8;
+      const cx2=ox+cur*cellW+cellW/2-1,cy=oy-8;
+      c.save();c.strokeStyle=rgba(K.yel,.5);c.lineWidth=1.5;c.setLineDash([3,3]);
+      c.beginPath();c.moveTo(px,py);c.lineTo(cx2,cy);c.stroke();c.setLineDash([]);c.restore();
+    }
+  }
+}
+
+// ─── 2D DP (LCS / Knapsack) ───
+function renderDP2D(step){
+  const {dp,A,B,cur,match,items,W:capW}=step;
+  if(!dp||!dp.length)return;
+  const rows=dp.length,cols=dp[0].length;
+  const W=cv.width,H=cv.height;
+  const cellW=Math.min(38,Math.floor((W-80)/cols));
+  const cellH=Math.min(32,Math.floor((H-100)/rows));
+  const ox=(W-cellW*cols)/2,oy=70;
+
+  // Column headers
+  const colHdr=items?['0',...Array.from({length:capW||cols-1},(_,i)=>i+1)]:['','',...(B||'').split('')];
+  colHdr.forEach((h,j)=>{if(j<cols)txt(h,ox+j*cellW+cellW/2,oy-14,{s:9,c:K.t2,m:true});});
+  // Row headers
+  const rowHdr=items?['','',...items.map((it,i)=>`i${i+1}`)]:['','','',...(A||'').split('')];
+  rowHdr.forEach((h,i)=>{if(i<rows)txt(h,ox-14,oy+i*cellH+cellH/2,{s:9,c:K.t2,m:true});});
+
+  dp.forEach((row,i)=>row.forEach((v,j)=>{
+    const x=ox+j*cellW,y=oy+i*cellH;
+    const isC=i===cur[0]&&j===cur[1];
+    let bg=K.s2,border=K.br,tc=K.t2;
+    if(v>0){bg=rgba(K.acc,.12);tc=K.tx;}
+    if(isC){bg=match?rgba(K.grn,.25):rgba(K.yel,.2);border=match?K.grn:K.yel;tc=match?K.grn:K.yel;}
+    rr(x,y,cellW-1,cellH-1,3,bg,border);
+    txt(v,x+cellW/2,y+cellH/2,{s:10,m:true,c:tc});
+  }));
+  // Highlight current cell
+  if(cur[0]>=0&&cur[1]>=0){
+    c.save();c.shadowBlur=10;c.shadowColor=match?K.grn:K.yel;
+    c.strokeStyle=match?K.grn:K.yel;c.lineWidth=2;
+    c.strokeRect(ox+cur[1]*cellW,oy+cur[0]*cellH,cellW-1,cellH-1);c.restore();
+  }
+}
+
+// ─── STRING ───
+function renderString(step){
+  const {text,pat,ti,pi,found=[],phase,freqA,freqB}=step;
+  const W=cv.width,H=cv.height;
+  const cellW=Math.min(34,(W-60)/Math.max(text.length,1)),cellH=36;
+  const ox=(W-cellW*text.length)/2;
+
+  if(phase==='anagram'&&freqA){
+    const chars=[...new Set([...Object.keys(freqA||{}),...Object.keys(freqB||{})])].sort();
+    const bw=Math.min(38,(W-80)/chars.length),by=H/2-40;
+    txt(`"${text}" frequency:`,W/2,by-20,{s:11,c:K.t2,m:true});
+    chars.forEach((ch,i)=>{
+      const x=40+i*bw;
+      rr(x,by,bw-3,30,4,rgba(K.acc,.15),K.acc);txt(ch,x+bw/2-1,by+10,{s:10,m:true,c:K.tx});
+      txt(freqA[ch]||0,x+bw/2-1,by+24,{s:9,m:true,c:K.blu,b:'top'});
+    });
+    txt(`"${pat}" frequency:`,W/2,by+50,{s:11,c:K.t2,m:true});
+    chars.forEach((ch,i)=>{
+      const x=40+i*bw;
+      const match2=(freqA[ch]||0)===(freqB[ch]||0);
+      rr(x,by+60,bw-3,30,4,rgba(match2?K.grn:K.red,.15),match2?K.grn:K.red);
+      txt(ch,x+bw/2-1,by+70,{s:10,m:true,c:K.tx});txt(freqB[ch]||0,x+bw/2-1,by+84,{s:9,m:true,c:match2?K.grn:K.red,b:'top'});
+    });
+    if(found.length){const ok=found[0]>0;rr(W/2-60,H-50,120,28,7,rgba(ok?K.grn:K.red,.12),ok?K.grn:K.red);txt(ok?'✅ ANAGRAM':'❌ NOT ANAGRAM',W/2,H-36,{s:12,c:ok?K.grn:K.red,m:true});}
+    return;
+  }
+
+  // Text row
+  const ty=H/2-60;txt('Text:',ox-4,ty+cellH/2,{s:10,c:K.t2,a:'right',m:true});
+  text.split('').forEach((ch,i)=>{
+    const x=ox+i*cellW;
+    let bg=K.s2,border=K.br,tc=K.t2;
+    const inFound=found.some(f=>i>=f&&i<f+(pat||'').length);
+    if(inFound){bg=rgba(K.grn,.2);border=K.grn;tc=K.grn;}
+    if(i===ti){bg=K.acc;border=K.acc;tc=K.tx;}
+    // palindrome two-pointer
+    if(phase==='pal'&&(i===ti||i===pi)){bg=K.acc;border=K.acc;tc=K.bg;}
+    rr(x,ty,cellW-2,cellH,4,bg,border);txt(ch,x+cellW/2-1,ty+cellH/2,{s:13,m:true,c:tc,w:'700'});
+    txt(i,x+cellW/2-1,ty+cellH+8,{s:7,c:K.t3,m:true});
+  });
+
+  // Pattern row
+  if(pat&&phase!=='pal'){
+    const py=ty+cellH+30;txt('Pat:',ox-4,py+cellH/2,{s:10,c:K.t2,a:'right',m:true});
+    pat.split('').forEach((ch,i)=>{
+      const x=ox+i*cellW;let bg=K.s2,border=K.br,tc=K.t2;
+      if(i===pi){bg=K.yel;border=K.yel;tc=K.bg;}
+      rr(x,py,cellW-2,cellH,4,bg,border);txt(ch,x+cellW/2-1,py+cellH/2,{s:13,m:true,c:tc,w:'700'});
+    });
+  }
+
+  // Found highlights
+  if(found.length>0&&found[0]>=0){
+    rr(W/2-80,H-50,160,28,7,rgba(K.grn,.1),K.grn);
+    txt(`Found at: [${found.join(', ')}]`,W/2,H-36,{s:11,c:K.grn,m:true});
+  }
+}
+
+// ─── DFA / NFA ───
+function renderDFA(step){
+  const {states,trans,cur,curSet,proc=[],rem=[],atr,accepted,isNFA}=step;
+  const W=cv.width,H=cv.height,cx2=W/2,cy=H/2-30;
+  const R2=Math.min(W,H)*.25;
+  const pos=[{x:cx2-R2*.85,y:cy},{x:cx2+R2*.2,y:cy-R2*.5},{x:cx2+R2*.2,y:cy+R2*.5}];
+  const selfDir=[{dx:0,dy:-1},{dx:1,dy:0},{dx:1,dy:0}];
+  const activeSt=new Set(isNFA?(curSet||[]):[cur]);
+
+  // Transitions
+  for(const tr of trans){
+    const fp=pos[tr.f],tp=pos[tr.t];
+    const isAct=atr&&atr.f===tr.f&&atr.t===tr.t&&atr.s===tr.s;
+    const isSelf=tr.f===tr.t;
+    c.save();c.strokeStyle=isAct?K.red:K.br;c.lineWidth=isAct?2.5:1.5;
+    if(isAct){c.shadowBlur=12;c.shadowColor=K.red;}
+    if(isSelf){
+      const d=selfDir[tr.f];const lx=fp.x+d.dx*36,ly=fp.y+d.dy*36;
+      c.beginPath();c.arc(lx,ly,20,0,Math.PI*2);c.stroke();
+      txt(tr.s,lx+d.dx*22,ly+d.dy*22,{s:12,c:isAct?K.red:K.t2,m:true,w:'700'});
+    }else{
+      const dx=tp.x-fp.x,dy=tp.y-fp.y,len=Math.sqrt(dx*dx+dy*dy);
+      const nx=dx/len,ny=dy/len,NR=30;
+      const sx=fp.x+nx*NR,sy=fp.y+ny*NR,ex=tp.x-nx*NR,ey=tp.y-ny*NR;
+      arr(sx,sy,ex,ey,isAct?K.red:K.br,isAct?2.5:1.5);
+      const mx=(sx+ex)/2+ny*22,my=(sy+ey)/2-nx*22;
+      rr(mx-10,my-10,20,20,4,K.s1,isAct?K.red:K.br);
+      txt(tr.s,mx,my,{s:12,c:isAct?K.red:K.tx,m:true,w:'700'});
+    }
+    c.restore();
+  }
+  // States
+  const SR=28;
+  for(let i=0;i<states.length;i++){
+    const {l,accept}=states[i];const {x,y}=pos[i];
+    const isCur=activeSt.has(i);
+    let fill=K.s2,stroke=K.br,tc=K.t2;
+    if(isCur){fill=rgba(K.acc,.3);stroke=K.acc;tc=K.tx;}
+    if(accepted===true&&isCur){fill=rgba(K.grn,.3);stroke=K.grn;tc=K.grn;}
+    if(accepted===false&&isCur){fill=rgba(K.red,.3);stroke=K.red;tc=K.red;}
+    c.save();if(isCur){c.shadowBlur=20;c.shadowColor=stroke;}
+    c.beginPath();c.arc(x,y,SR,0,Math.PI*2);c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=2.5;c.stroke();
+    if(accept){c.beginPath();c.arc(x,y,SR-6,0,Math.PI*2);c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}
+    c.restore();txt(l,x,y,{s:13,c:tc,w:'700',m:true});
+    if(accepted!==undefined&&isCur){const ok=accepted;rr(x-36,y+SR+5,72,18,4,rgba(ok?K.grn:K.red,.12),ok?K.grn:K.red);txt(ok?'✓ACCEPT':'✗REJECT',x,y+SR+14,{s:9,c:ok?K.grn:K.red,m:true});}
+  }
+  // Start arrow
+  const s0=pos[0];arr(s0.x-68,s0.y,s0.x-SR-2,s0.y,K.t2,2);txt('START',s0.x-52,s0.y-15,{s:8,c:K.t2,m:true});
+  // Tape
+  const all=[...proc,...rem];if(!all.length)return;
+  const cw=30,ch=30,ty=H-76,tx=W/2-all.length*cw/2;
+  txt('INPUT TAPE',W/2,ty-18,{s:8,c:K.t2,m:true});
+  all.forEach((ch2,i)=>{
+    const x=tx+i*cw,isPast=i<proc.length,isHead=i===proc.length-1;
+    let bg=K.s2,border=K.br,tc2=K.t2;
+    if(isPast&&!isHead){bg=rgba(K.acc,.1);}
+    if(isHead){bg=K.acc;border=K.acc;tc2=K.bg;}
+    if(i===proc.length){border=K.yel;}
+    rr(x+1,ty,cw-2,ch,4,bg,border);txt(ch2,x+cw/2,ty+ch/2,{s:13,c:tc2,m:true,w:'700'});
+  });
+  if(rem.length){txt('▲',tx+proc.length*cw+cw/2,ty+ch+10,{s:11,c:K.yel,m:true});}
+}
+
+// ─── LINKED LIST ───
+function renderLL(step){
+  const {list,cur,ins,prev}=step;
+  const W=cv.width,H=cv.height,n=list.length;
+  if(!n&&ins<0){txt('Empty list',W/2,H/2,{s:14,c:K.t2});return;}
+  const nW=52,nH=36,gap=30;
+  const totalW=n*(nW+gap)-gap;
+  const ox=(W-totalW)/2,oy=H/2-18;
+  // NULL
+  const nullX=ox+n*(nW+gap)+10;
+  rr(nullX,oy,40,nH,4,K.s2,K.br);txt('null',nullX+20,oy+nH/2,{s:9,c:K.t2,m:true});
+  list.forEach((v,i)=>{
+    const x=ox+i*(nW+gap);
+    let bg=K.s2,border=K.br,tc=K.t2;
+    if(i===cur){bg=rgba(K.acc,.25);border=K.acc;tc=K.tx;}
+    if(i===prev){bg=rgba(K.yel,.15);border=K.yel;}
+    rr(x,oy,nW,nH,6,bg,border);txt(v,x+nW/2,oy+nH/2,{s:13,m:true,c:tc,w:'700'});
+    // Arrow
+    if(i<n-1){arr(x+nW+2,oy+nH/2,x+nW+gap-2,oy+nH/2,K.t2,1.5,7);}else{arr(x+nW+2,oy+nH/2,nullX-2,oy+nH/2,K.t2,1.5,7);}
+  });
+  if(ins>=0){const ix=ox+n*(nW+gap);rr(ix,oy-50,nW,nH,6,rgba(K.yel,.15),K.yel);txt(ins,ix+nW/2,oy-50+nH/2,{s:13,m:true,c:K.yel,w:'700'});txt('new',ix+nW/2,oy-58,{s:8,c:K.yel,m:true});}
+}
+
+// ─── MATH (GCD) ───
+function renderMath(step){
+  const {steps,a,b,result}=step;
+  const W=cv.width,H=cv.height;
+  const rowH=40,startY=60;
+  txt('Euclidean Algorithm',W/2,30,{s:15,c:K.tx,w:'700',m:true});
+  steps.forEach((s,i)=>{
+    const y=startY+i*rowH;
+    const isLast=i===steps.length-1;
+    rr(W/2-180,y,360,rowH-4,6,rgba(isLast?K.grn:K.acc,.06),isLast?K.grn:K.br);
+    txt(`${s.a} = ${Math.floor(s.a/s.b)} × ${s.b} + ${s.r}`,W/2,y+rowH/2-2,{s:14,m:true,c:isLast?K.grn:K.tx});
+  });
+  if(result>=0){rr(W/2-80,startY+steps.length*rowH+10,160,44,8,rgba(K.grn,.12),K.grn);txt(`GCD = ${result}`,W/2,startY+steps.length*rowH+32,{s:18,c:K.grn,m:true,w:'700'});}
+  // Visual: a,b bars
+  if(a>0){
+    const barY=H-80,maxV=Math.max(step.steps[0]?.a||a,1);
+    const bw=80;
+    rr(W/2-100,barY,Math.round(a/maxV*bw),20,4,rgba(K.acc,.4),K.acc);txt(`a=${a}`,W/2-100+Math.round(a/maxV*bw)+4,barY+10,{s:10,c:K.acc,a:'left',m:true});
+    rr(W/2-100,barY+26,Math.round(b/maxV*bw),20,4,rgba(K.yel,.4),K.yel);txt(`b=${b}`,W/2-100+Math.round(b/maxV*bw)+4,barY+36,{s:10,c:K.yel,a:'left',m:true});
+  }
+}
+
+// ─── SIEVE ───
+function renderSieve(step){
+  const {isPrime,n,cur,marking}=step;
+  const W=cv.width,H=cv.height;
+  const cols=Math.ceil(Math.sqrt(n+1))+2;
+  const cw=Math.min(40,Math.floor((W-60)/cols));
+  const ch=Math.min(34,cw);
+  const ox=(W-cols*cw)/2,oy=50;
+  txt('Sieve of Eratosthenes',W/2,24,{s:14,c:K.tx,w:'700',m:true});
+  for(let num=2;num<=n;num++){
+    const i=num-2;const col2=i%cols,row=Math.floor(i/cols);
+    const x=ox+col2*cw,y=oy+row*ch;
+    const isPr=isPrime[num];const isCur=num===cur;const isMark=num===marking;
+    let bg=isPr?rgba(K.grn,.12):rgba(K.red,.08),border=isPr?rgba(K.grn,.3):rgba(K.red,.2),tc=isPr?K.grn:K.t3;
+    if(isCur){bg=rgba(K.acc,.3);border=K.acc;tc=K.acc;}
+    if(isMark){bg=rgba(K.red,.3);border=K.red;tc=K.red;}
+    rr(x,y,cw-2,ch-2,3,bg,border);txt(num,x+cw/2-1,y+ch/2-1,{s:Math.min(11,cw-6),m:true,c:tc,w:isPr?'700':'400'});
+  }
+}
+
+// ─── PASCAL ───
+function renderPascal(step){
+  const {tri,n,cur}=step;
+  const W=cv.width,H=cv.height;
+  const cw=Math.min(44,Math.floor((W-40)/(n||1))),ch=Math.min(34,Math.floor((H-60)/(tri.length+1)));
+  const maxW=Math.max(...tri.map(r=>r.length));
+  tri.forEach((row,i)=>{
+    const rowW=row.length*cw;const ox=(W-rowW)/2;
+    row.forEach((v,j)=>{
+      const x=ox+j*cw,y=48+i*ch;
+      const isC=i===cur[0]&&j===cur[1];
+      let bg=rgba(K.acc,.08+v/100*.12),border=K.br,tc=K.tx;
+      if(v===1){bg=rgba(K.acc,.04);}
+      if(isC){bg=rgba(K.grn,.25);border=K.grn;tc=K.grn;}
+      rr(x+1,y,cw-3,ch-3,4,bg,border);
+      txt(v,x+cw/2-1,y+ch/2-1,{s:Math.min(12,cw-8),m:true,c:tc,w:'600'});
+    });
+  });
+}
+
+// ─── SUBSET SUM ───
+function renderSubset(step){
+  const {nums,path,sum,target,results}=step;
+  const W=cv.width,H=cv.height;
+  const cw=48,ch=38,ox=(W-nums.length*cw)/2,oy=50;
+  txt(`Target: ${target}`,W/2,24,{s:13,c:K.tx,m:true,w:'700'});
+  nums.forEach((v,i)=>{
+    const x=ox+i*cw;
+    const inPath=path.includes(v);
+    rr(x,oy,cw-4,ch,6,inPath?rgba(K.acc,.3):K.s2,inPath?K.acc:K.br);
+    txt(v,x+cw/2-2,oy+ch/2,{s:13,m:true,c:inPath?K.tx:K.t2,w:'700'});
+  });
+  // Current sum
+  rr(W/2-80,oy+ch+16,160,32,6,rgba(sum===target?K.grn:K.acc,.12),sum===target?K.grn:K.acc);
+  txt(`Sum: ${sum} / ${target}`,W/2,oy+ch+32,{s:12,m:true,c:sum===target?K.grn:K.tx});
+  // Found solutions
+  txt('Solutions found:',W/2,oy+ch+66,{s:10,c:K.t2,m:true});
+  results.forEach((r,i)=>{
+    const y=oy+ch+82+i*24;rr(W/2-90,y,180,20,4,rgba(K.grn,.08),K.grn);
+    txt('['+r.join(', ')+']',W/2,y+10,{s:10,m:true,c:K.grn});
+  });
+}
+
+// Init
+resizeCv();
+cv.style.display='none';
+</script>
+</body>
+</html>
